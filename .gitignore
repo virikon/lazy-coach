@@ -1,0 +1,19 @@
+# Личные данные: экспорт из приложения и патчи от ИИ
+data/*
+!data/README.md
+
+# База и ключ своего сервера (tools/serve.js), если их положили не в data/
+*.secret
+server.json
+
+# Скриншоты и артефакты проверок
+.playwright-mcp/
+
+# Зависимости и сборки
+node_modules/
+*.zip
+
+# Мусор систем
+.DS_Store
+Thumbs.db
+desktop.ini

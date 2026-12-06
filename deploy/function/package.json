@@ -1,0 +1,10 @@
+{
+  "name": "lazycoach-function",
+  "private": true,
+  "description": "Lazy Coach: static files behind login + data sync in YDB",
+  "main": "index.js",
+  "dependencies": {
+    "web-push": "3.6.7",
+    "ydb-sdk": "5.11.1"
+  }
+}
