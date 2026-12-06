@@ -12,7 +12,7 @@ const whoPids = () => UI.who === 'both' ? [...PIDS] : [UI.who];
 const MOODS = ['плохо', 'так себе', 'норм', 'хорошо', 'отлично'];
 const moodBtns = (act, cur, attrs = '') => MOODS.map((w, i) => `<button aria-pressed="${cur === i + 1}" data-act="${act}" ${attrs} data-v="${i + 1}" aria-label="Настроение ${i + 1} из 5 — ${w}"><b>${i + 1}</b><small>${w}</small></button>`).join('');
 
-const TABS = [['today', 'Сегодня'], ['diary', 'Дневник'], ['progress', 'Прогресс'], ['program', 'Программа'], ['more', 'Ещё']];
+const TABS = [['today', 'Сегодня'], ['diary', 'Дневник'], ['food', 'Еда'], ['progress', 'Прогресс'], ['program', 'Программа'], ['links', 'Закладки'], ['more', 'Ещё']];
 
 /* ============================ общие куски ============================ */
 /* Эмодзи в начале сообщения становится иконкой, остальные эмодзи убираются */
@@ -68,7 +68,7 @@ function render() {
   }
   RENDER_WAIT = false;
   if (UI.tab === 'guide') { UI.tab = 'more'; UI.moreSub = 'course'; }
-  const fn = { today: renderToday, diary: renderDiary, progress: renderProgress, program: renderProgram, more: renderMore }[UI.tab] || renderToday;
+  const fn = { today: renderToday, diary: renderDiary, food: renderFood, progress: renderProgress, program: renderProgram, links: renderLinks, more: renderMore }[UI.tab] || renderToday;
   $('#view').innerHTML = fn();
   $$('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === UI.tab ? 'page' : 'false'));
   bindCharts();
@@ -500,13 +500,20 @@ const ACT_LABELS = {
   diaryDay: 'Дневник: листали дни', diaryPick: 'Дневник: день', mood: 'Настроение', tech: 'Техника упражнения', manualWorkout: '＋ Тренировка (Дневник)',
   closeModal: 'Закрыли окно', ownAll: 'Свои упражнения — все', foodWeekGo: 'Неделя словами', '~food': 'Дневник: еда', '~todayNum:steps': 'Шаги — главная',
   '~todayNum:stepper': 'Степпер — главная', tplLog: 'Моя тренировка — главная', mwTpl: 'Моя тренировка — в окне записи', mwKeep: 'Запомнили как мою тренировку',
-  tplDel: 'Удалили шаблон', mwDraftDrop: 'Черновик: начать заново'
+  tplDel: 'Удалили шаблон', mwDraftDrop: 'Черновик: начать заново',
+  foodSub: 'Еда → раздел', foodBack: 'Еда: назад', foodShopOpen: 'Еда: открыли покупки', foodWk: 'Меню: неделя', foodPid: 'Еда: кто',
+  recipe: 'Рецепт', rcpTwo: 'Рецепт на двоих', rcpCat: 'Рецепты: раздел', shopH: 'Покупки: на сколько', shopNext: 'Покупки: эта / следующая неделя',
+  shopCopy: 'Скопировали список покупок', shopReset: 'Новый список покупок', shopXAdd: 'Свой пункт в покупки', shopXDel: 'Убрали свой пункт',
+  '~shopTick': 'Отметили покупку', '~ffood': 'Еда: правила сегодня',
+  linkOpen: 'Закладки: открыли ссылку', linkAdd: 'Закладки: добавить', linkEdit: 'Закладки: изменить', linkSave: 'Закладки: сохранили',
+  linkDel: 'Закладки: удалили', linkLog: 'Закладки: записать тренировку'
 };
 const TAB_NAMES = Object.fromEntries(TABS);
 function usageLabel(k) {
   if (ACT_LABELS[k]) return ACT_LABELS[k];
   const i = k.indexOf(':'), a = i < 0 ? k : k.slice(0, i), v = i < 0 ? '' : k.slice(i + 1);
-  const vv = v === 'p1' || v === 'p2' ? prof(v).name : v === 'both' ? 'вдвоём' : KINDS[v] ? KINDS[v].name : TAB_NAMES[v] || (MORE_MENU.find(m => m[0] === v) || [])[2] || v;
+  const vv = v === 'p1' || v === 'p2' ? prof(v).name : v === 'both' ? 'вдвоём' : KINDS[v] ? KINDS[v].name : TAB_NAMES[v] || (MORE_MENU.find(m => m[0] === v) || [])[2]
+    || (FOOD_MENU.find(m => m[0] === v) || [])[2] || (RCP_BY[v] || {}).n || (SHOP_H.find(m => m[0] === v) || [])[1] || (RCP_CAT.find(m => m[0] === v) || [])[1] || v;
   return (ACT_LABELS[a] || a) + (v ? ': ' + vv : '');
 }
 function usageTotals() {

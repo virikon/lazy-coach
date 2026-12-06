@@ -983,7 +983,7 @@ function finishOnboarding() {
 /* ============================ действия ============================ */
 const _segPick = A.segPick;
 Object.assign(A, {
-  tab: d => { if (d.tab === 'diary' && UI.tab !== 'diary') DIARY = null; UI.tab = d.tab; if (d.tab === 'more') UI.moreSub = null; saveUI(); render(); window.scrollTo(0, 0); },
+  tab: d => { if (d.tab === 'diary' && UI.tab !== 'diary') DIARY = null; UI.tab = d.tab; if (d.tab === 'more') UI.moreSub = null; if (d.tab === 'food') UI.foodSub = null; saveUI(); render(); window.scrollTo(0, 0); },
   goto: d => { const map = { jar: 'rewards', rem: 'rem', contract: 'contract', view: 'profiles', data: 'data' }; if (d.tab === 'diary' && UI.tab !== 'diary') DIARY = null; UI.tab = d.tab; if (d.tab === 'more') UI.moreSub = d.sub || map[d.anchor] || null; saveUI(); render(); window.scrollTo(0, 0); },
   gotoReminders: () => A.goto({ tab: 'more', sub: 'rem' }),
   gotoContract: () => A.goto({ tab: 'more', sub: 'contract' }),

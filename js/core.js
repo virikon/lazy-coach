@@ -77,7 +77,7 @@ function defaultState() {
       jokersPerWeek: 2, stepsGoal: 7000,
       contract: { text: DEFAULT_CONTRACT, signed: {} },
       rewards: JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
-      env: {}, envItems: JSON.parse(JSON.stringify(ENV_CHECKLIST)), trackers: [], forfeits: FORFEIT_IDEAS.slice(0, 4), planPreset: 'std', ownEx: [], ownTpl: [], foodRules: null,
+      env: {}, envItems: JSON.parse(JSON.stringify(ENV_CHECKLIST)), trackers: [], forfeits: FORFEIT_IDEAS.slice(0, 4), planPreset: 'std', ownEx: [], ownTpl: [], foodRules: null, shop: {}, shopX: [], links: null,
       voice: true, sound: true, coachNote: null, context: DEFAULT_CONTEXT, updated: 0
     },
     profiles: [makeProfile('p1', 'm'), makeProfile('p2', 'f')],
@@ -760,6 +760,7 @@ const SCHEMA_NOTES = {
   events: 'События: scenario (нажатие кнопки ситуации: lazy, ate, kid, guests, neckpain, sick), start (начали тренировку), joker (осознанный джокер), forfeit (фант принят: text — какой, pid — кто пропустил), patch (применён патч ИИ).',
   aiNotes: 'Сохранённые ответы ИИ — «результаты недели»: date, text (без JSON-патча). Последние — в разделе «Прошлые разборы ИИ».',
   forfeits: 'household.forfeits — список фантов, из которого партнёр выбирает (или наугад).',
+  links: 'household.links — закладки (видео-тренировки, сайты): title, url, note, min — минут, если это тренировка; null — стандартный набор (ещё не меняли).',
   foodWeek: 'foodWeek — еда за неделю своими словами: { понедельник недели: { p1: текст, p2: текст } }.',
   profiles: 'levels — текущий уровень (номер варианта с 1) по каждому упражнению. program.A/B — 6 слотов: id упражнения или {ex, alt} (alt — замена, если нет инвентаря). tempo — индекс TEMPOS (0 Мягкий 30/30, 1 Обычный 40/20, 2 Бодрый 45/15, 3 Жаркий 50/10).',
   rules: 'Джокеры: jokersPerWeek в неделю (пн–вс) тратятся автоматически на пропущенные дни и сохраняют цепочку. Два дня подряд без тренировки = фант по договору. Бонус дня: +1 за 3 из 4 пищевых правил, +1 за шаги ≥ stepsGoal, +1 за степпер ≥15 мин (+2 за ≥30; минуты степпера из засчитанной своей тренировки не считаются), всего не больше +2 в день. Челлендж недели выполнен → +3 каждому; челленджи рассчитаны на несколько дней.',

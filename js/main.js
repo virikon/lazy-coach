@@ -13,11 +13,11 @@ if (DEMO) {
   if (['light', 'dark', 'auto'].includes(theme)) { UI.theme = theme; applyTheme(); render(); }
   if (QS.has('still')) document.documentElement.classList.add('still');
   if (QS.get('scroll')) setTimeout(() => window.scrollTo(0, +QS.get('scroll')), 300);
-  if (tab) { UI.tab = tab; UI.moreSub = sub || null; render(); }
+  if (tab) { UI.tab = tab; UI.moreSub = sub || null; UI.foodSub = tab === 'food' ? sub : null; if (QS.get('shop')) UI.shopH = QS.get('shop'); render(); }
   if (open) {
     const [k, v] = open.split(':');
     const map = { plan: () => openPlan(), env: () => openEnv(), checkin: () => openCheckin(), test: () => openTest(), help: () => openHelp(v || 'overview'), tech: () => openTech(v || 'pushup', 'p1'), lazy: () => openScenario('lazy'), trk: () => openTrackerAdd(), manual: () => openManualWorkout(),
-      own: () => openManualWorkout((S.sessions.find(isOwn) || {}).id), ff: () => openForfeitPick('p1', addDays(today(), -3)), roll: () => rollForfeit(),
+      own: () => openManualWorkout((S.sessions.find(isOwn) || {}).id), ff: () => openForfeitPick('p1', addDays(today(), -3)), roll: () => rollForfeit(), rcp: () => openRecipe(v || 'omlet'),
       play: () => { startWorkout(v || 'short', whoPids()); if (QS.get('step')) for (let i = +QS.get('step'); i > 0; i--) nextStep(false, true); },
       fin: () => { startWorkout(v || 'short', whoPids()); PL.honor = true; finishWorkout(true); } };
     if (/^onb\d$/.test(k)) openOnboarding(+k.slice(3)); else if (map[k]) map[k]();
@@ -28,8 +28,40 @@ if (DEMO) {
     const dropDraft = () => { try { localStorage.removeItem(MW_DRAFT_KEY); } catch (e) { /* */ } };
     dropDraft();
     const tryIt = (name, f) => { try { f(); log.push('ok ' + name); } catch (e) { errs.push(name + ': ' + e.message); } finally { try { closeModal(true); } catch (e2) { /* */ } dropDraft(); } };
-    for (const t of ['today', 'diary', 'progress', 'program', 'more']) tryIt('tab ' + t, () => { UI.tab = t; UI.moreSub = null; render(); });
+    for (const [t] of TABS) tryIt('tab ' + t, () => { UI.tab = t; UI.moreSub = null; UI.foodSub = null; render(); });
     for (const m of MORE_MENU) tryIt('more ' + m[0], () => { UI.tab = 'more'; UI.moreSub = m[0]; render(); });
+    for (const m of FOOD_MENU) tryIt('food ' + m[0], () => { UI.tab = 'food'; UI.foodSub = m[0]; render(); });
+    for (const h of ['day', 'week', 'month']) tryIt('shop ' + h, () => { UI.tab = 'food'; UI.foodSub = 'shop'; UI.shopH = h; render(); if (!$('.shoprow') || !shopText(h).includes('Покупки')) throw new Error('empty list'); });
+    for (const w of ['A', 'B']) for (let i = 0; i < 7; i++) tryIt(`menu ${w}${i}`, () => { UI.tab = 'food'; UI.foodSub = 'menu'; UI.foodWk = w; UI.foodDay = i; render(); if ($$('.dish').length < 6) throw new Error('dishes'); });
+    tryIt('food data', () => {
+      const bad = [];
+      for (const w of ['A', 'B']) MENU[w].forEach((d, i) => dayIds(d).forEach(id => { if (!RCP_BY[id]) bad.push(`${w}${i}:${id}`); }));
+      for (const r of RCP) { if (!RCP_CAT.some(c => c[0] === r.c)) bad.push(r.id + ' cat'); for (const [it] of r.i) if (!FI[it]) bad.push(`${r.id}:${it}`); }
+      if (bad.length) throw new Error(bad.join(', '));
+      const unused = RCP.filter(r => !['A', 'B'].some(w => MENU[w].some(d => dayIds(d).includes(r.id))) && !SNACK_GROUPS.some(g => g[2].includes(r.id)) && !['syog', 'smayo', 'ovskov', 'snnuts'].includes(r.id));
+      if (unused.length) throw new Error('recipes nowhere: ' + unused.map(r => r.id).join(', '));
+      for (const w of ['A', 'B']) MENU[w].forEach((d, i) => { const k = dayKcal(d); if (k < 1350 || k > 1750) throw new Error(`kcal ${w}${i} ${k}`); });
+    });
+    for (const r of RCP) tryIt('recipe ' + r.id, () => { openRecipe(r.id); if (!$('#modal .rcp-steps li')) throw new Error('no steps'); });
+    tryIt('recipe two', () => { openRecipe('borsch'); A.rcpTwo({ id: 'borsch', v: '1' }); if (!/на двоих/.test($('#modal [aria-pressed="true"]').textContent)) throw new Error('two'); A.rcpTwo({ id: 'borsch', v: '0' }); });
+    tryIt('recipe search', () => {
+      UI.tab = 'food'; UI.foodSub = 'recipes'; UI.rcpCat = 'all'; render(); const q = $('#rcp-q'); q.value = 'минтай'; q.dispatchEvent(new Event('input', { bubbles: true }));
+      const vis = $$('#rcp-list .rcprow').filter(b => !b.hidden); if (!vis.length || vis.length > 3) throw new Error('search ' + vis.length);
+    });
+    tryIt('shop tick', () => {
+      UI.tab = 'food'; UI.foodSub = 'shop'; UI.shopH = 'week'; UI.shopNext = false; render();
+      const el = $('[data-change="shopTick"][data-id="egg"]'); el.checked = true; C.shopTick({ ...el.dataset }, el);
+      if (S.household.shop.week.egg !== 1 || shopText('week').includes('Яйца') || !syncUnits(S).has('hh/shop/week/egg')) throw new Error('tick');
+      const e2 = $('[data-change="shopTick"][data-id="egg"]'); e2.checked = false; C.shopTick({ ...e2.dataset }, e2); if (S.household.shop.week.egg) throw new Error('untick');
+      $('#shop-new').value = 'Тестовый пункт'; A.shopXAdd(); const x = S.household.shopX.find(e => e.n === 'Тестовый пункт'); if (!x || !shopText('week').includes('Тестовый пункт')) throw new Error('shopX');
+      A.shopXDel({ id: x.id }); if (S.household.shopX.some(e => e.id === x.id)) throw new Error('shopX del');
+      A.shopReset({ v: 'week' }); A.shopNext({ v: '1' }); A.shopNext({ v: '0' });
+    });
+    tryIt('food rules today', () => {
+      UI.tab = 'food'; UI.foodSub = null; UI.foodPid = 'p2'; render(); const id = foodRules()[0].id, was = !!(dayRec('p2', today()).food || {})[id];
+      const el = $(`[data-change="ffood"][data-pid="p2"][data-id="${id}"]`); el.checked = !was; C.ffood({ ...el.dataset }, el);
+      if (!!(dayRec('p2', today()).food || {})[id] === was) throw new Error('ffood'); el.checked = was; C.ffood({ ...el.dataset }, el); UI.foodPid = null;
+    });
     for (const c of ['week', 'month', 'all']) tryIt('cmp ' + c, () => { UI.tab = 'progress'; UI.cmp = c; render(); });
     for (const m of METRICS) tryIt('metric ' + m.id, () => { UI.tab = 'progress'; UI.metric = m.id; render(); });
     for (const k of Object.keys(HELP)) tryIt('help ' + k, () => openHelp(k));
@@ -289,6 +321,21 @@ if (DEMO) {
       A.foodWeekGo({ ws: addDays(weekStart(today()), -7) }); if (diaryDate() !== addDays(weekStart(today()), -1)) throw new Error('foodWeekGo date');
       DIARY = null;
     });
+    tryIt('links', () => {
+      const keep = S.household.links; S.household.links = null;
+      UI.tab = 'links'; render();
+      if ($$('#view .lnk').length !== LINKS_DEFAULT.length || !$('#view a.lnk-open[target="_blank"][rel~="noopener"]')) throw new Error('default rows');
+      A.linkAdd(); $('#lk-url').value = 'Смотри https://youtu.be/abc123XYZ00 .'; $('#lk-min').value = '20'; A.linkSave({});
+      const x = linksList()[0];
+      if (linksList().length !== LINKS_DEFAULT.length + 1 || x.title !== 'Смотри' || x.min !== 20 || x.url !== 'https://youtu.be/abc123XYZ00') throw new Error('add ' + JSON.stringify(x));
+      A.linkLog({ id: x.id }); if ($('#mw-name').value !== 'Смотри' || $('#mw-min').value !== '20') throw new Error('log prefill'); mwDraftClear(); closeModal(true);
+      A.linkEdit({ id: x.id }); $('#lk-url').value = 'javascript:alert(1)'; A.linkSave({ id: x.id }); if (linksList()[0].url !== x.url) throw new Error('bad url saved'); closeModal(true);
+      const n = linksList().length; A.linkDel({ id: LINKS_DEFAULT[0].id });
+      if (linksList().length !== n - 1 || linksList().some(y => y.id === LINKS_DEFAULT[0].id)) throw new Error('del');
+      A.undo(); if (linksList().length !== n) throw new Error('undo');
+      if (!syncUnits(S).has('hh/links')) throw new Error('not synced');
+      S.household.links = keep; save(); render();
+    });
     tryIt('migrate forfeit', () => { const o = migrate({ household: { forfeit: 'стираю носки' }, profiles: [], days: {}, course: {} }); if (o.household.forfeits[0] !== 'стираю носки' || o.household.forfeits.length !== 4) throw new Error(JSON.stringify(o.household.forfeits)); });
     tryIt('report', () => { const r = aiReport(); if (!r.includes('Курс') || !r.includes('## Блокнот') || !r.includes('## Прошлые разборы ИИ') || !r.includes('Минут трен.')) throw new Error('report incomplete'); });
     tryIt('player', () => { startWorkout('short', ['p1', 'p2']); for (let i = 0; i < 40 && !PL.finished; i++) nextStep(false, true); });
@@ -297,9 +344,21 @@ if (DEMO) {
     document.documentElement.style.width = '390px';
     const scan = (name, sel = '#view *') => { const W = 390; $$(sel).forEach(el => { const r = el.getBoundingClientRect(); if (r.width && r.right > W + 1) over.push(`${name}: ${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} right=${Math.round(r.right)} W=${W} w=${Math.round(r.width)}`); }); };
     closePlayer();
-    for (const t of ['today', 'diary', 'progress', 'program', 'more']) { UI.tab = t; UI.moreSub = null; render(); scan(t); }
+    for (const [t] of TABS) { UI.tab = t; UI.moreSub = null; UI.foodSub = null; render(); scan(t); }
     for (const m of MORE_MENU) { UI.tab = 'more'; UI.moreSub = m[0]; render(); scan('more/' + m[0]); }
-    for (const [nm, f] of [['manual', () => openManualWorkout()], ['own', () => openManualWorkout(S.sessions.find(isOwn).id)], ['ff', () => openForfeitPick('p1', today())], ['onb4', () => openOnboarding(4)], ['sess', () => openSessionNote(S.sessions.find(x => !isOwn(x) && RANK[x.kind]))], ['ownedit', () => openManualWorkout(S.sessions.find(isOwn).id)], ['skip', () => openSkipWhy(addDays(today(), -1), 'both')], ['skipother', () => openSkipWhy(addDays(today(), -10), 'p1')], ['acctpass', () => A.acctPass()]]) { f(); const m = $('#modal'); if (m) { m.style.right = 'auto'; m.style.width = '390px'; } scan('modal ' + nm, '#modal *'); closeModal(true); }
+    for (const m of FOOD_MENU) { UI.tab = 'food'; UI.foodSub = m[0]; render(); scan('food/' + m[0]); }
+    for (const h of ['day', 'month']) { UI.tab = 'food'; UI.foodSub = 'shop'; UI.shopH = h; render(); scan('food/shop/' + h); }
+    UI.shopH = 'week'; UI.foodSub = null;
+    for (const tw of [366, 336]) {           // панель на телефоне шириной 390 и 360: все вкладки (TABS) влезают, ни одна не уже 40 px
+      $('#tabbar').style.maxWidth = tw + 'px';
+      const bar = $('#tabbar .tabbar-inner'), br = bar.getBoundingClientRect();
+      if (bar.scrollWidth > bar.clientWidth + 1) over.push(`tabbar ${tw}: content ${bar.scrollWidth}>${bar.clientWidth}`);
+      $$('#tabbar .tab').forEach(t => { const r = t.getBoundingClientRect(); if (r.right > br.right + 1 || r.width < 40) over.push(`tabbar ${tw}: «${t.textContent}» w=${Math.round(r.width)} right=${Math.round(r.right)}>${Math.round(br.right)}`); });
+      if ($$('#tabbar .tab').length !== TABS.length) over.push('tabbar: tabs ' + $$('#tabbar .tab').length + ' != ' + TABS.length);
+    }
+    $('#tabbar').style.maxWidth = '';
+    for (const id of ['borsch', 'olivie', 'treat']) { openRecipe(id); const m = $('#modal'); if (m) { m.style.right = 'auto'; m.style.width = '390px'; } scan('modal rcp ' + id, '#modal *'); closeModal(true); }
+    for (const [nm, f] of [['manual', () => openManualWorkout()], ['own', () => openManualWorkout(S.sessions.find(isOwn).id)], ['ff', () => openForfeitPick('p1', today())], ['onb4', () => openOnboarding(4)], ['sess', () => openSessionNote(S.sessions.find(x => !isOwn(x) && RANK[x.kind]))], ['ownedit', () => openManualWorkout(S.sessions.find(isOwn).id)], ['skip', () => openSkipWhy(addDays(today(), -1), 'both')], ['skipother', () => openSkipWhy(addDays(today(), -10), 'p1')], ['acctpass', () => A.acctPass()], ['link', () => openLinkEdit(linksList()[0].id)]]) { f(); const m = $('#modal'); if (m) { m.style.right = 'auto'; m.style.width = '390px'; } scan('modal ' + nm, '#modal *'); closeModal(true); }
     const pre = document.createElement('pre'); pre.id = 'selftest';
     pre.textContent = JSON.stringify({ errors: errs, ok: log.length, overflow: over.slice(0, 40), overflowTotal: over.length, docW: document.documentElement.scrollWidth, winW: innerWidth }, null, 1);
     document.body.appendChild(pre);

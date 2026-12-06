@@ -1,6 +1,6 @@
 /* Ленивый тренер — service worker: офлайн-режим (сначала сеть, при её отсутствии или сбое сервера — кэш). */
-const CACHE = 'lazycoach-v11';
-const ASSETS = ['./', 'index.html', 'css/app.css', 'js/content.js', 'js/technique.js', 'js/course.js', 'js/core.js', 'js/sync.js', 'js/icons.js', 'js/ui.js', 'js/path.js', 'js/views.js', 'js/figures.js', 'js/main.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'lazycoach-v13';
+const ASSETS = ['./', 'index.html', 'css/app.css', 'js/content.js', 'js/technique.js', 'js/course.js', 'js/core.js', 'js/sync.js', 'js/icons.js', 'js/ui.js', 'js/path.js', 'js/views.js', 'js/food.js', 'js/links.js', 'js/figures.js', 'js/main.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 const NAV_TIMEOUT = 4000;   // страница: сеть не ответила за 4 с — открываем из кэша, сеть дозагрузит и обновит кэш в фоне
 
 self.addEventListener('install', e => {

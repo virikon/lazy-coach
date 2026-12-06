@@ -11,6 +11,9 @@ const ICO = {
   chart: '<path d="M4 4v16h16"/><path d="m7.5 14.5 3.6-4.1 3 2.6 5-6"/>',
   dumbbell: '<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
   grid: '<rect x="4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.8"/>',
+  bookmark: '<path d="M6.6 4.6a1.4 1.4 0 0 1 1.4-1.4h8a1.4 1.4 0 0 1 1.4 1.4v15.8L12 16.6l-5.4 3.8z"/>',
+  link: '<path d="M10.2 13.8a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7l-1.1 1.1"/><path d="M13.8 10.2a4 4 0 0 0-5.7 0L5 13.3a4 4 0 0 0 5.7 5.7l1.1-1.1"/>',
+  external: '<path d="M13.6 4.4h6v6M19.6 4.4l-8.2 8.2"/><path d="M17.6 13.8v4.4a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6V8a1.6 1.6 0 0 1 1.6-1.6h4.4"/>',
   /* действия */
   play: '<path d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4A.8.8 0 0 0 8 5.6z" fill="currentColor" stroke="none"/>',
   pause: '<rect x="6.5" y="5" width="3.6" height="14" rx="1.1" fill="currentColor" stroke="none"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.1" fill="currentColor" stroke="none"/>',
@@ -126,10 +129,11 @@ const ICO = {
   drop: '<path d="M12 3.6S6 10.1 6 14.4a6 6 0 0 0 12 0c0-4.3-6-10.8-6-10.8z"/>',
   pill: '<path d="M10.4 4.8a4.8 4.8 0 0 1 6.8 6.8l-5.6 5.6a4.8 4.8 0 0 1-6.8-6.8z"/><path d="m7.6 7.6 6.8 6.8"/>',
   apple: '<path d="M12 7.6c-2-1.5-6.6-1.4-6.6 4 0 4 2.6 8.6 4.6 8.6 1 0 1.4-.5 2-.5s1 .5 2 .5c2 0 4.6-4.6 4.6-8.6 0-5.4-4.6-5.5-6.6-4z"/><path d="M12 7.6c0-2 1-3.6 3-4.2"/>',
-  sunrise: '<path d="M3.6 18.4h16.8M7 15a5 5 0 0 1 10 0"/><path d="M12 4.6v3M5.6 8.6 7 10M18.4 8.6 17 10M2.6 15h2M19.4 15h2"/>'
+  sunrise: '<path d="M3.6 18.4h16.8M7 15a5 5 0 0 1 10 0"/><path d="M12 4.6v3M5.6 8.6 7 10M18.4 8.6 17 10M2.6 15h2M19.4 15h2"/>',
+  cart: '<path d="M3 4h2.2l2.1 10.4a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6.2"/><circle cx="9.6" cy="19.4" r="1.3"/><circle cx="17" cy="19.4" r="1.3"/>'
 };
 /* У вкладок свои иконки — те же, что в наборе */
-const TAB_ICO = { today: 'home', diary: 'book', progress: 'chart', program: 'dumbbell', more: 'grid' };
+const TAB_ICO = { today: 'home', diary: 'book', food: 'utensils', progress: 'chart', program: 'dumbbell', links: 'bookmark', more: 'grid' };
 
 /* Эмодзи из данных → иконка набора (вариационный селектор FE0F отбрасывается) */
 const EMO = {
