@@ -146,23 +146,6 @@ function saveTestEdit(id) {
   save(); closeModal(); render(); toast('Тест обновлён');
 }
 
-/* ---------------------------- место для тренировок ---------------------------- */
-const envDoneCount = () => (S.household.envItems || []).filter(e => (S.household.env || {})[e.id]).length;
-let ENV_EDIT = false;
-function envBody() {
-  const items = S.household.envItems || [], env = S.household.env || {};
-  if (ENV_EDIT) return `${items.map(e => `<div class="envrow"><textarea rows="2" data-change="envText" data-id="${esc(e.id)}" aria-label="Пункт">${esc(e.text)}</textarea><button class="iconbtn" data-act="envDel" data-id="${esc(e.id)}" aria-label="Удалить пункт">${ico('trash')}</button></div>`).join('')}
-    <div class="btn-row" style="margin-top:8px"><button class="btn ghost small" data-act="envAdd">${ico('plus')} Пункт</button><button class="btn ghost small" data-act="envReset">Вернуть стандартный список</button><button class="btn accent small" data-act="envEdit">Готово</button></div>`;
-  return items.map(e => toggleRow(`data-change="env" data-id="${esc(e.id)}"`, env[e.id], esc(e.text))).join('')
-    + `<button class="btn ghost small" data-act="envEdit" style="margin-top:8px">${ico('edit')} Изменить список под себя</button>`;
-}
-function openEnv() {
-  openModal(`${mHead(`${hic('mat')}Место для тренировок`)}
-    <p class="small" style="margin-top:0"><b>Что это.</b> Не уборка и не покупки, а несколько договорённостей, которые сокращают путь от «надо бы» до «начали». Каждое лишнее действие перед тренировкой — повод передумать.</p>
-    <p class="small muted">Отметьте, что уже сделали. Пункт не подходит (ребёнок, собака, телефон в спальне) — поменяйте или удалите его, список ваш.</p>
-    <div class="card" id="envBox">${envBody()}</div><p class="tiny">Готово ${envDoneCount()} из ${(S.household.envItems || []).length}.</p>`, () => render());
-}
-
 /* ---------------------------- графики ---------------------------- */
 const CHARTS = {};
 function niceTicks(a, b, n) {
@@ -285,16 +268,20 @@ function firstRunGate() {
   if (!m || waiting) openOnboarding(0);
 }
 function dataCard() {
-  return syncCard() + `<div class="card" id="data"><h2>${hic('sparkle')}Разбор с ИИ — раз в неделю</h2>
+  return syncCard() + `<div class="card"><h2>${hic('database')}Копия данных</h2>
+    <p class="small muted" style="margin-top:0">${cloudApp() ? 'Данные хранятся на сервере и общие для ваших телефонов. Копию раз в месяц всё равно сохраните — на всякий случай. «Загрузить копию» добавит записи из файла ко всем.' : 'Данные хранятся только в этом телефоне. Раз в неделю сохраняйте копию. Если ведёте записи на двух телефонах — отправьте копию в мессенджер и загрузите на втором: записи объединятся, ничего не пропадёт.'}</p>
+    <div class="btn-row"><button class="btn ghost" data-act="exportJson">${ico('download')} Сохранить копию</button><button class="btn ghost" data-act="importFile">${ico('upload')} Загрузить копию</button></div></div>` + usageCard();
+}
+/* Разбор с ИИ — в Дневнике → ИИ (uiCard + история разборов + «О нас») */
+function aiCard() {
+  return `<div class="card" id="data"><h2>${hic('sparkle')}Разбор с ИИ — раз в неделю</h2>
     <ol class="small steps"><li>Скопируйте отчёт: в нём все цифры, блокнот, прошлые советы и инструкция для ИИ.</li><li>Вставьте его в чат с ИИ (ChatGPT, Claude, Алиса, GigaChat). Можно дописать словами, что делали по-своему, — ИИ добавит это в блокнот.</li><li>Ответ ИИ целиком вставьте ниже и нажмите «Сохранить».</li></ol>
     <div class="btn-row"><button class="btn accent" data-act="copyReport">${ico('copy')} Скопировать отчёт для ИИ</button><button class="btn ghost" data-act="downloadReport">${ico('download')} Скачать файлом</button></div>
     <h3>Ответ ИИ</h3><textarea id="pasteBox" rows="5" placeholder="Вставьте сюда ответ ИИ целиком: советы сохранятся в «Результаты недели», а изменения программы покажу перед применением"></textarea>
-    <button class="btn block accent" data-act="applyPaste" style="margin-top:8px">Сохранить ответ ИИ</button></div>
-    ${aiNotesCard()}
-    <div class="card"><h2>${hic('database')}Копия данных</h2>
-    <p class="small muted" style="margin-top:0">${cloudApp() ? 'Данные хранятся на сервере и общие для ваших телефонов. Копию раз в месяц всё равно сохраните — на всякий случай. «Загрузить копию» добавит записи из файла ко всем.' : 'Данные хранятся только в этом телефоне. Раз в неделю сохраняйте копию. Если ведёте записи на двух телефонах — отправьте копию в мессенджер и загрузите на втором: записи объединятся, ничего не пропадёт.'}</p>
-    <div class="btn-row"><button class="btn ghost" data-act="exportJson">${ico('download')} Сохранить копию</button><button class="btn ghost" data-act="importFile">${ico('upload')} Загрузить копию</button></div></div>
-    <div class="card"><h2>${hic('note')}О нас — для ИИ</h2><p class="small muted" style="margin-top:0">Этот текст ИИ читает в каждом отчёте. Допишите, если что-то поменялось.</p><textarea data-change="hh" data-path="context" rows="6">${esc(S.household.context)}</textarea></div>` + usageCard();
+    <button class="btn block accent" data-act="applyPaste" style="margin-top:8px">Сохранить ответ ИИ</button></div>`;
+}
+function aiContextCard() {
+  return `<div class="card"><h2>${hic('note')}О нас — для ИИ</h2><p class="small muted" style="margin-top:0">Этот текст ИИ читает в каждом отчёте. Допишите, если что-то поменялось.</p><textarea data-change="hh" data-path="context" rows="6">${esc(S.household.context)}</textarea></div>`;
 }
 /* ---------- «Что нажимают»: счётчики кнопок, чтобы видеть, чем пользуются, а что лишнее ----------
    Только в ваших данных (S.usage), наружу не уходят. У каждого телефона свои счётчики — синхронизация
@@ -334,7 +321,7 @@ const ACT_LABELS = {
   scenario: 'Сегодня не до тренировки', plStop: '✕ в тренировке', plPause: 'Пауза', plNext: 'Пропустить упражнение', plPrev: 'Назад в тренировке',
   plHonor: 'Я всё сделал(а)', finishSave: 'Итоги тренировки', copyReport: 'Отчёт для ИИ', applyPaste: 'Ответ ИИ', moreSub: 'Ещё → раздел',
   diaryDay: 'Дневник: листали дни', diaryPick: 'Дневник: день', mood: 'Настроение', tech: 'Техника упражнения', manualWorkout: '＋ Тренировка (Дневник)',
-  closeModal: 'Закрыли окно', ownAll: 'Свои упражнения — все', foodWeekGo: 'Неделя словами', '~food': 'Дневник: еда', '~todayNum:steps': 'Шаги — главная',
+  closeModal: 'Закрыли окно', ownAll: 'Свои упражнения — все', '~food': 'Дневник: еда', '~todayNum:steps': 'Шаги — главная',
   '~todayNum:stepper': 'Степпер — главная', tplLog: 'Моя тренировка — главная', mwTpl: 'Моя тренировка — в окне записи', mwKeep: 'Запомнили как мою тренировку',
   tplDel: 'Удалили шаблон', mwDraftDrop: 'Черновик: начать заново',
   foodSub: 'Еда → раздел', foodBack: 'Еда: назад', foodShopOpen: 'Еда: открыли покупки', foodWk: 'Меню: неделя', foodPid: 'Еда: кто',
@@ -386,11 +373,11 @@ function aiTextHtml(t) {
 const weekLabel = d => { const ws = weekStart(d), we = addDays(ws, 6); return `неделя ${parseD(ws).getDate()}${parseD(ws).getMonth() === parseD(we).getMonth() ? '' : ' ' + MONTHS_SHORT[parseD(ws).getMonth()]}–${fmtD(we)}`; };
 function aiNotesCard(limit) {
   const ns = (S.aiNotes || []).slice().reverse(), list = limit ? ns.slice(0, limit) : ns;
-  if (!ns.length) return `<div class="card"><h2>${hic('sparkle')}Результаты недели от ИИ</h2><p class="small muted" style="margin:0">Здесь будут советы ИИ по неделям. Сохраните первый ответ — и через месяц будет видно, что из советов прижилось. Прошлые советы ИИ увидит в следующем отчёте.</p>${limit ? `<button class="btn ghost small" data-act="goto" data-tab="more" data-sub="data" style="margin-top:8px">${ico('sparkle')} Как сделать разбор</button>` : ''}</div>`;
+  if (!ns.length) return `<div class="card"><h2>${hic('sparkle')}Результаты недели от ИИ</h2><p class="small muted" style="margin:0">Здесь будут советы ИИ по неделям. Сохраните первый ответ — и через месяц будет видно, что из советов прижилось. Прошлые советы ИИ увидит в следующем отчёте.</p>${limit ? `<button class="btn ghost small" data-act="goto" data-tab="diary" data-sub="ai" style="margin-top:8px">${ico('sparkle')} Как сделать разбор</button>` : ''}</div>`;
   return `<div class="card"><div class="card-head"><h2>${hic('sparkle')}Результаты недели от ИИ</h2><span class="tiny">${ns.length} ${plural(ns.length, 'разбор', 'разбора', 'разборов')}</span></div>
     ${list.map((n, i) => `<details class="ainote" ${i === 0 ? 'open' : ''}><summary><b>${fmtDLong(n.date)}</b> <span class="tiny">${weekLabel(addDays(n.date, -1))}</span></summary><div class="aitext">${aiTextHtml(n.text)}</div>
       <div class="btn-row"><button class="btn ghost small" data-act="aiNoteCopy" data-id="${esc(n.id)}">${ico('copy')} Копировать</button><button class="btn ghost small" data-act="aiNoteDel" data-id="${esc(n.id)}">${ico('trash')} Удалить</button></div></details>`).join('')}
-    ${limit && ns.length > limit ? `<button class="btn ghost small block" data-act="goto" data-tab="more" data-sub="data">Все разборы (${ns.length}) ${ico('chevr')}</button>` : ''}</div>`;
+    ${limit && ns.length > limit ? `<button class="btn ghost small block" data-act="goto" data-tab="diary" data-sub="ai">Все разборы (${ns.length}) ${ico('chevr')}</button>` : ''}</div>`;
 }
 function settingsCard() {
   const h0 = S.household;
@@ -429,8 +416,6 @@ function guideBody() {
     <li><b>Никогда не пропускай два дня подряд.</b> Один пропуск — жизнь, два подряд — фант партнёру, даже если это джокеры. Джокеры — для одиночных дней, для болезни есть «Больничный». За возвращение после настоящего пропуска +1 очко.</li>
     <li><b>Не верь весам в одиночку.</b> Только 7-дневное среднее, талия, сила, шея и фото.</li></ol></div>`;
   h += `<div class="card"><h2>${hic('swap')}Если-то планы</h2><p class="small muted" style="margin-top:0">Произнесите вслух вдвоём. Эти же сценарии — кнопки на главном экране.</p>${SCENARIOS.map(s => `<div class="ifthen"><b>${emoIco(s.icon)}${esc(s.title)}</b>${esc(s.plan)}</div>`).join('')}</div>`;
-  h += `<div class="card" id="env"><div class="card-head"><h2>${hic('mat')}Место для тренировок</h2><span class="tiny">${envDoneCount()} из ${(S.household.envItems || []).length}</span></div><p class="small muted" style="margin-top:0">Договорённости, которые сокращают путь от «надо бы» до «начали». Список можно менять под себя.</p>
-    <button class="btn ghost small" data-act="gotoEnv">Открыть список</button></div>`;
   h += GUIDE.map(g => `<details class="acc"><summary><span class="hic">${emoIco(g.icon, '', 'bookopen')}</span>${esc(g.title)}</summary><div class="body">${g.html}</div></details>`).join('');
   return h;
 }
@@ -520,14 +505,6 @@ function remindersCard() {
     <details class="acc" style="box-shadow:none"><summary><span class="hic t-ink">${ico('bolt')}</span>Автоматизации: напоминание по событию</summary><div class="body small">${automationsHtml(location.href.split(/[?#]/)[0])}</div></details>
     <p class="tiny" style="margin-bottom:0">Напоминания на конкретную неделю скачиваются из планёрки — блок «Неделя» на главной.</p></div>`;
 }
-function installCard() {
-  return `<div class="card"><h2>${hic('phone')}На главный экран</h2><div class="small">
-    <p style="margin-top:0">Сначала приложение нужно выложить на хостинг с HTTPS, например в Yandex Object Storage. Данные при этом остаются в телефоне.</p>
-    <p><b>iPhone:</b> откройте ссылку в Safari → «Поделиться» → «На экран „Домой“».</p>
-    <p><b>Android:</b> откройте в Chrome → ⋮ → «Установить приложение» или «Добавить на главный экран».</p>
-    <p>Положите иконку на место соцсети, которую открываете чаще всего.</p></div>
-    <p class="tiny">Ленивый тренер v${APP_VERSION}${DEMO ? ' · демо-режим (данные отдельно от настоящих)' : ''}</p></div>`;
-}
 
 /* ============================ модальные окна ============================ */
 let modalOnClose = null;
@@ -610,7 +587,6 @@ function openLazy() {
   const ms = moodStats();
   let h = mHead(`${hic('sofa')}Окей, давай честно`) + `<p class="big-quote">${esc(coachLine())}</p>`;
   if (whys.length) { const w = pick(whys); h += `<div class="lazy-why">«${esc(w.w)}»<div class="tiny" style="margin-top:6px">— ${esc(prof(w.id).name)}, это твои слова</div></div>`; }
-  else h += noteHtml({ tone: 'info', icon: '💡', html: 'Впишите свои «зачем» в «Ещё → Профили». Свои слова убеждают сильнее любых мотиваторов.' });
   if (ms.n >= 3) h += noteHtml({ tone: 'good', icon: '📊', html: `До тренировки у вас в среднем <b>${fmtNum(ms.before)}</b> из 5, после — <b>${fmtNum(ms.after)}</b>. В ${Math.round(ms.better * 100)}% случаев после тренировки было лучше или так же. Проверено ${ms.n} ${plural(ms.n, 'раз', 'раза', 'раз')}.` });
   else h += noteHtml({ tone: 'info', icon: '🔬', html: 'Люди систематически недооценивают, насколько им понравится тренировка: в прогнозе мы помним только тяжёлое начало. Отмечайте настроение до и после — скоро здесь будет ваша собственная статистика.' });
   const done = PIDS.find(id => dayStatus(id, t) === 'done'), notDone = PIDS.find(id => dayStatus(id, t) !== 'done');
@@ -654,8 +630,34 @@ async function fireAlarm(id) {
 }
 
 /* --- чек-ин --- */
+let CHK = null, TST = null;                         // дата в открытых окнах «Замеры» (CHK) и «Тест силы» (TST): { date, other }
+const whenState = act => act === 'ciDate' ? CHK : TST;
+const whenSeg = (id, sel, act) => {                 // «Когда замеряли»: Сегодня / Вчера / другой день + поле даты
+  const t = today(), y = addDays(t, -1);
+  const st = whenState(act) || { other: false };
+  return `<div class="seg" id="${id}">${[['today', 'Сегодня'], ['yday', 'Вчера'], ['other', sel === t || sel === y ? 'Другой день' : fmtD(sel)]].map(([k, n]) => `<button aria-pressed="${k === 'today' ? sel === t : k === 'yday' ? sel === y : sel !== t && sel !== y}" data-act="${act}" data-v="${k}">${n}</button>`).join('')}</div>
+    <input id="${id}-date" class="wide" type="date" value="${sel}" max="${t}" min="${addDays(t, -180)}" data-change="${act}" aria-label="Дата" style="margin-top:8px;${st.other ? '' : 'display:none'}">`;
+};
+const whenPick = (act, d, el) => {                  // Сегодня / Вчера / другой день — кнопками, без пересборки окна
+  const st = whenState(act); if (!st) return;
+  const t = today(), box = $(`#${act}-date`);
+  if (d.v === 'other') {
+    st.other = true;
+    if (box) { box.style.display = ''; box.focus(); try { if (box.showPicker) box.showPicker(); } catch (e) { /* не везде есть */ } }
+  } else {
+    st.date = d.v === 'yday' ? addDays(t, -1) : t; st.other = false;
+    if (box) box.style.display = 'none';
+  }
+  $$(`#${act} button`).forEach(b => b.setAttribute('aria-pressed', b === el));
+};
+const whenInput = (act, el) => {                    // точная дата в поле — только в состояние, без пересборки (не стереть введённое)
+  const st = whenState(act); if (!st) return;
+  const v = el.value, t = today();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v || '') && v <= t && v >= addDays(t, -180)) { st.date = v; st.other = true; }
+};
 function openCheckin() {
   const t = today();
+  CHK = { date: t, other: false };
   const card = pid => {
     const p = prof(pid), last = measuresOf(pid).slice(-1)[0] || {}, w = dayRec(pid, t).weight ?? '';
     const f = (k, label, hint) => `<div class="field"><div><div class="lab">${label}</div>${hint ? `<div class="hint">${hint}</div>` : ''}</div><input type="text" inputmode="decimal" id="ci-${pid}-${k}" placeholder="${cell(last[k])}" value="${k === 'weight' ? esc(w) : ''}"></div>`;
@@ -664,24 +666,27 @@ function openCheckin() {
       ${p.sex === 'm' ? f('chest', 'Грудь, см', 'по соскам') : f('thigh', 'Бедро, см', 'самое широкое место, правая нога')}
       ${toggleRow(`id="ci-${pid}-photo"`, false, `${ico('camera')}Сделал(а) фото`, 'Раз в 2 недели: спереди, сбоку, сзади. Утром, одно место, один свет.')}</div>`;
   };
-  openModal(`${mHead(`${hic('ruler')}Замеры недели`)}<p class="small muted" style="margin-top:0">Заполняйте, что есть: пустые поля не сохранятся. В серых подсказках — прошлый замер.</p>${card('p1')}${card('p2')}<button class="btn big block accent" data-act="saveCheckin">Сохранить</button>`);
+  openModal(`${mHead(`${hic('ruler')}Замеры недели`)}<p class="small muted" style="margin-top:0">Заполняйте, что есть: пустые поля не сохранятся. В серых подсказках — прошлый замер.</p>
+    <div class="field col"><div class="lab">Когда замеряли</div>${whenSeg('ciDate', CHK.date, 'ciDate')}</div>
+    ${card('p1')}${card('p2')}<button class="btn big block accent" data-act="saveCheckin">Сохранить</button>`);
 }
 function saveCheckin() {
-  const t = today(); let n = 0;
+  const t = today(), d = CHK && /^\d{4}-\d{2}-\d{2}$/.test(CHK.date || '') && CHK.date <= t && CHK.date >= addDays(t, -180) ? CHK.date : t;
+  let n = 0;
   const bad = PIDS.find(pid => { const el = $(`#ci-${pid}-weight`); return el && el.value !== '' && badWeight(NUMF(el.value)); });
   if (bad) { toast(`${prof(bad).name}: похоже на опечатку — вес в килограммах, например 90,4`, 4000); return; }
   for (const pid of PIDS) {
     const g = k => { const el = $(`#ci-${pid}-${k}`); if (!el || el.value === '') return null; return NUMF(el.value); };
-    const rec = { id: uid(), date: t, ts: Date.now(), pid, weight: g('weight'), waist: g('waist'), hips: g('hips'), chest: g('chest'), thigh: g('thigh') };
+    const rec = { id: uid(), date: d, ts: Date.now(), pid, weight: g('weight'), waist: g('waist'), hips: g('hips'), chest: g('chest'), thigh: g('thigh') };
     if ($(`#ci-${pid}-photo`)?.checked) rec.photo = true;
     const any = ['weight', 'waist', 'hips', 'chest', 'thigh', 'photo'].some(k => rec[k] != null);
     if (!any) continue;
     Object.keys(rec).forEach(k => rec[k] == null && delete rec[k]);
     S.measures.push(rec); n++;
-    if (rec.weight) setWeight(pid, t, rec.weight);      // и стартовый вес, если сегодня день старта
+    if (rec.weight) setWeight(pid, d, rec.weight);      // и стартовый вес, если это день старта
   }
   save(); closeModal(); render();
-  toast(n ? '📏 Замеры сохранены. Сравним через неделю!' : 'Ничего не заполнено');
+  toast(n ? `📏 Замеры сохранены${d === t ? '' : ` · за ${fmtDLong(d)}`}. Сравним через неделю!` : 'Ничего не заполнено');
 }
 
 /* --- тест силы --- */
@@ -705,6 +710,7 @@ function startSW(countdown) {
   beep(880, .15);
 }
 function openTest() {
+  TST = { date: today(), other: false };
   const card = pid => {
     const p = prof(pid), lv = variant(pid, 'pushup').lvl, last = testsOf(pid).slice(-1)[0];
     return `<div class="card"><h2><span class="who"><i class="dot ${pid}"></i>${esc(p.name)}</span></h2>
@@ -716,20 +722,21 @@ function openTest() {
   };
   openModal(`${mHead(`${hic('gauge')}Тест силы`)}<p class="small muted" style="margin-top:0">Раз в 2 недели, после разминки (2 минуты марша и кошки-коровы). Отдых между упражнениями — 2 минуты.</p>
     <div class="card center"><div class="stopwatch num" id="swDisp">0:00</div><div class="btn-row"><button class="btn ghost small" data-act="swStart">${ico('play')} Секундомер</button><button class="btn ghost small" data-act="swTimer60">${ico('timer')} 60 сек</button><button class="btn line small" data-act="swStop">${ico('stop')} Стоп</button></div></div>
+    <div class="field col"><div class="lab">Когда делали тест</div>${whenSeg('tstDate', TST.date, 'tstDate')}</div>
     ${card('p1')}${card('p2')}<button class="btn big block accent" data-act="saveTest">Сохранить (+3 очка)</button>`);
 }
 function saveTest() {
-  const t = today(), who = [];
+  const t = today(), d = TST && /^\d{4}-\d{2}-\d{2}$/.test(TST.date || '') && TST.date <= t && TST.date >= addDays(t, -180) ? TST.date : t, who = [];
   for (const pid of PIDS) {
     const g = k => { const el = $(`#ts-${pid}-${k}`); if (!el || el.value === '') return null; const v = parseInt(el.value, 10); return isNaN(v) ? null : v; };
-    const rec = { id: uid(), date: t, ts: Date.now(), pid, pushups: g('pushups'), pushupLvl: g('pushupLvl'), plank: g('plank'), plankLvl: variant(pid, 'plank').lvl, squats: g('squats') };
+    const rec = { id: uid(), date: d, ts: Date.now(), pid, pushups: g('pushups'), pushupLvl: g('pushupLvl'), plank: g('plank'), plankLvl: variant(pid, 'plank').lvl, squats: g('squats') };
     if (rec.pushups == null && rec.plank == null && rec.squats == null) continue;
     S.tests.push(rec); who.push(pid);
   }
   if (!who.length) { toast('Заполните хотя бы одно поле'); return; }
-  recordSessions({ kind: 'test', pids: who, joint: who.length > 1, dur: 600 });
+  recordSessions({ kind: 'test', pids: who, date: d, joint: who.length > 1, dur: 600 });
   closeModal(); render(); confetti();
-  toast('💪 Тест сохранён. Через 2 недели сравним!');
+  toast(`💪 Тест сохранён${d === t ? '' : ` · за ${fmtDLong(d)}`}. Через 2 недели сравним!`);
 }
 
 /* --- онбординг --- */
@@ -1073,8 +1080,7 @@ const A = {
   tab: d => { UI.tab = d.tab; saveUI(); render(); window.scrollTo(0, 0); },
   goto: d => { UI.tab = d.tab; saveUI(); render(); setTimeout(() => { const el = document.getElementById(d.anchor); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); },
   gotoReminders: () => A.goto({ tab: 'more', anchor: 'rem' }),
-  gotoEnv: () => { ENV_EDIT = false; openEnv(); },
-  gotoContract: () => A.goto({ tab: 'more', anchor: 'contract' }),
+  gotoContract: () => A.goto({ tab: 'more', sub: 'contract' }),
   theme: () => { UI.theme = UI.theme === 'auto' ? 'dark' : UI.theme === 'dark' ? 'light' : 'auto'; saveUI(); applyTheme(); render(); },
   who: d => { UI.who = d.v; saveUI(); render(); },
   level: d => { UI.level = d.v; saveUI(); render(); },
@@ -1105,10 +1111,6 @@ const A = {
   editTest: d => openTestEdit(d.id),
   saveTestEdit: d => saveTestEdit(d.id),
   delTest: d => { const u = undoPoint(); S.tests = S.tests.filter(x => x.id !== d.id); save(); closeModal(); render(); toastUndo('🗑 Тест удалён (очки за него остались)', u); },
-  envEdit: () => { ENV_EDIT = !ENV_EDIT; const b = $('#envBox'); if (b) b.innerHTML = envBody(); else render(); },
-  envAdd: () => { S.household.envItems.push({ id: 'u' + uid(), text: 'Новая договорённость — нажмите и измените текст' }); S.household.updated = Date.now(); save(); const b = $('#envBox'); if (b) b.innerHTML = envBody(); },
-  envDel: d => { S.household.envItems = S.household.envItems.filter(x => x.id !== d.id); delete S.household.env[d.id]; S.household.updated = Date.now(); save(); const b = $('#envBox'); if (b) b.innerHTML = envBody(); },
-  envReset: () => { if (!confirm('Вернуть стандартный список? Ваши правки пунктов пропадут.')) return; S.household.envItems = JSON.parse(JSON.stringify(ENV_CHECKLIST)); save(); const b = $('#envBox'); if (b) b.innerHTML = envBody(); },
   joker: () => {
     const pids = whoPids(), ok = pids.filter(id => jokersLeft(id) > 0);
     if (!ok.length) { toast('Пропуски без штрафа на этой неделе кончились — значит, Минимум. 4 минуты 😉', 4000); return; }
@@ -1117,6 +1119,8 @@ const A = {
   },
   pauseToday: d => { setDay(d.pid, today(), { pause: true }); save(); closeModal(); render(); toast('🤒 Выздоравливай! Цепочка заморожена'); },
   openCheckin, saveCheckin, openTest, saveTest,
+  ciDate: (d, el) => whenPick('ciDate', d, el),
+  tstDate: (d, el) => whenPick('tstDate', d, el),
   swStart: () => startSW(0), swTimer60: () => startSW(60), swStop: () => stopSW(),
   segPick: (d, el) => { const g = document.getElementById(d.group); if (!g) return; $$('button', g).forEach(b => b.setAttribute('aria-pressed', b === el)); g.dataset.value = d.v; },
   onboarding: () => openOnboarding(0),
@@ -1283,7 +1287,6 @@ const C = {
     p.updated = Date.now(); save();
     if (!$('#modal')) render();
   },
-  envText: (d, el) => { const it = (S.household.envItems || []).find(x => x.id === d.id); if (it) { it.text = el.value.trim() || it.text; S.household.updated = Date.now(); save(); } },
   hh: (d, el) => {
     const parts = d.path.split('.'); let o = S.household;
     for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
@@ -1301,7 +1304,9 @@ const C = {
   },
   hbool: (d, el) => { S.household[d.k] = el.checked; S.household.updated = Date.now(); save(); },
   equip: (d, el) => { S.household.equipment[d.id] = el.checked; S.household.updated = Date.now(); save(); if (!$('#modal')) render(); },
-  env: (d, el) => { S.household.env[d.id] = el.checked; S.household.updated = Date.now(); save(); if ($('#modal')) { const b = $('#envBox'); if (b) b.innerHTML = envBody(); } else render(); },
+  env: (d, el) => { S.household.env[d.id] = el.checked; S.household.updated = Date.now(); save(); render(); },   // остался только «Добавили на оба телефона» в Напоминаниях
+  ciDate: (d, el) => whenInput('ciDate', el),
+  tstDate: (d, el) => whenInput('tstDate', el),
   slotSwap: (d, el) => { const p = prof(d.pid); p.program[d.l][+d.i] = el.value; p.updated = Date.now(); save(); render(); toast('Слот заменён'); },
   rw: (d, el) => { const r = S.household.rewards.find(x => x.id === d.id); if (!r) return; r[d.k] = d.k === 'cost' ? Math.max(1, parseInt(el.value, 10) || 1) : el.value; S.household.updated = Date.now(); save(); render(); },
   contractText: (d, el) => { S.household.contract.text = el.value; S.household.updated = Date.now(); save(); },
@@ -1372,7 +1377,7 @@ function init() {
   if (S.onboarded && !PL.on && !(DEMO && /[?&](selftest|open|figs)\b/.test(location.search))) mwDraftResume();   // закрылось посреди записи — окно снова
   if (S.onboarded && !DEMO) track('open');
   syncScrollLock();
-  if (LOAD_BROKEN) setTimeout(() => toast(syncAvailable() ? '⚠️ Данные в телефоне не прочитались — загружаю их заново с сервера. Сырая копия сохранена.' : '⚠️ Данные не прочитались. Сырая копия сохранена — загрузите последний экспорт: «Ещё → Данные и ИИ».', 7000), 600);
+  if (LOAD_BROKEN) setTimeout(() => toast(syncAvailable() ? '⚠️ Данные в телефоне не прочитались — загружаю их заново с сервера. Сырая копия сохранена.' : '⚠️ Данные не прочитались. Сырая копия сохранена — загрузите последний экспорт: «Ещё → Данные».', 7000), 600);
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
     if (el.matches('input, select, textarea')) return;

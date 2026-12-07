@@ -699,6 +699,7 @@ const FOOD_MENU = [
   ['menu', 'calendar', 'Меню на 4 недели', 'А, Б, В, Г по кругу — что едим и когда готовим', '#16a394'],
   ['shop', 'cart', 'Список покупок', 'на день, неделю, месяц — с ценами', '#3a9e63'],
   ['recipes', 'bookopen', 'Рецепты', `${RCP.length} рецептов — на всё из меню`, '#d9952a'],
+  ['rules', 'check', 'Правила еды', 'бонус +1 за день — отмечать в Дневнике', '#3a9e63'],
   ['snacks', 'apple', 'Голоден? Перекусы', 'что съесть и как не сорваться', '#e5484d'],
   ['swaps', 'swap', 'Что убрать и что добавить', 'отказаться, сократить, заменить', '#6a4ff0'],
   ['tips', 'bulb', 'Советы', 'соусы, покупки, тарелка, вечер, срывы', '#5f6b82']
@@ -711,6 +712,7 @@ function renderFood() {
     case 'menu': h += foodMenuView(); break;
     case 'shop': h += foodShopView(); break;
     case 'recipes': h += foodRecipesView(); break;
+    case 'rules': h += foodRulesCard(); break;
     case 'snacks': h += foodSnacksView(); break;
     case 'swaps': h += foodSwapsView(); break;
     case 'tips': h += foodTipsView(); break;

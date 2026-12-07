@@ -11,7 +11,7 @@ const HELP = {
     <div class="ifthen"><b>1. Каждый день — хоть что-то</b>Даже Минимум (4 минуты) засчитывается. Выбирайте по силам: Минимум, Короткая (~12 мин) или Полная (~27 мин).</div>
     <div class="ifthen"><b>2. Цепочка ${ico('flame', 'in')} и джокеры ${ico('card', 'in')}</b>Цепочка — дни подряд с тренировкой. Джокер — пропуск без штрафа: ${S.household.jokersPerWeek} в неделю. Нажимать ничего не надо — он спишется сам, цепочка не порвётся.</div>
     <div class="ifthen"><b>3. Никогда два дня подряд</b>Пропустил(а) два дня подряд — выполняешь фант для партнёра. Партнёр выбирает его из вашего списка или наугад, например «${esc(forfeitList()[0])}». Вернулся после настоящего пропуска (джокеры кончились) — +1 очко.</div>
-    <div class="ifthen"><b>4. Очки → награды</b>За тренировки, еду, шаги и челленджи. Норма недели — ${prof('p1').weeklyGoal} очков. Накопленное меняется на награды: «Ещё → Награды и копилка».</div>
+    <div class="ifthen"><b>4. Очки → награды</b>За тренировки, еду, шаги и челленджи. Норма недели — ${prof('p1').weeklyGoal} очков. Накопленное меняется на награды: «Ещё → Договор и награды».</div>
     <div class="ifthen"><b>5. Планёрка раз в неделю</b>Кнопка под полоской недели на главной: итоги, план «что и когда», челлендж.</div>
     <p class="small muted">Где что: «Сегодня» — записать тренировку или пропуск, календарь. «Еда» — меню, рецепты, покупки. «Дневник» — дни, вес и замеры, итоги. «Тренировки» — с тренером под таймер, свои, видео. «Ещё» — настройки, курс, награды.</p>` }),
   jokers: () => ({ t: '🃏 Что такое джокер', h: `
@@ -26,13 +26,13 @@ const HELP = {
   forfeit: () => ({ t: '🎲 Что такое фант', h: `<p><b>Фант — маленькое шуточное наказание за два дня подряд без тренировки.</b> Выполняет тот, кто пропустил, — для партнёра.</p>
     <p>Когда это случится, на главной появится кнопка «Выбрать фант»: партнёр выбирает из вашего списка или тянет наугад. Сейчас в списке:</p>
     <ul>${forfeitList().map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-    <p>Добавить свои или убрать лишние — «Ещё → Договор и фанты».</p>
+    <p>Добавить свои или убрать лишние — «Ещё → Договор и награды → Фанты».</p>
     <p class="small muted">Это игра, а не наказание. После фанта просто начинаете заново — с Минимума, без «начну с понедельника».</p>` }),
   streak: () => ({ t: '🔥 Цепочка', h: `<p>Сколько дней с тренировкой идут без настоящего пропуска — от Минимума и выше, или 10+ минут степпера.</p><ul><li>Джокер и больничный цепочку не рвут, но и не увеличивают. Например, тренировки в вс, пн и ср, а во вторник джокер — цепочка 3 дня.</li><li>Рвёт её только пропуск, когда джокеры на неделю уже кончились.</li><li>Тренировка после полуночи засчитывается во вчерашний день: день начинается в 04:00.</li></ul>` }),
   points: () => ({ t: '⭐ Очки и норма недели', h: `<table class="tbl"><tr><td>Минимум</td><td>1</td></tr><tr><td>Короткая · тест силы</td><td>3</td></tr><tr><td>Полная</td><td>5</td></tr>
     <tr><td>Возвращение после настоящего пропуска (не после джокера)</td><td>+1</td></tr><tr><td>Тренировка вдвоём</td><td>+1</td></tr><tr><td>День с едой ${foodGoal()} из ${foodRules().length} (Дневник)</td><td>+1</td></tr><tr><td>Шаги от ${S.household.stepsGoal.toLocaleString('ru-RU')}</td><td>+1</td></tr><tr><td>Степпер 15 / 30 мин</td><td>+1 / +2</td></tr><tr><td>Бонус дня всего — не больше</td><td>+2</td></tr><tr><td>Челлендж недели</td><td>+3</td></tr></table>
     <p class="small muted">Степпер внутри своей тренировки уже засчитан тренировкой — бонусом второй раз не идёт. Челлендж рассчитан на несколько дней, за один вечер его не закрыть.</p>
-    <p><b>Норма недели</b> — сколько очков набрать с понедельника по воскресенье. Меняется в «Программе». Очки копятся и меняются на награды: «Ещё → Награды и копилка».</p>` }),
+    <p><b>Норма недели</b> — сколько очков набрать с понедельника по воскресенье. Меняется в «Программе». Очки копятся и меняются на награды: «Ещё → Договор и награды».</p>` }),
   levels: () => ({ t: '⏱ Минимум, Короткая, Полная', h: `<ul><li><b>Минимум, ~4 мин, 1 очко</b> — 2 главных упражнения и 2 для шеи. Когда совсем нет сил или времени.</li><li><b>Короткая, ~12 мин, 3 очка</b> — разминка, 5 упражнений в 2 круга, шея.</li><li><b>Полная, ~27 мин, 5 очков</b> — разминка, 6 упражнений в 3 круга, степпер, заминка.</li></ul><p>Сами упражнения и их уровни — во вкладке «Тренировки → С тренером», ниже кнопки «Начать».</p>` }),
   cal: () => ({ t: '📅 Календарь', h: `<p>У каждого дня — две точки, по одной на каждого: <span class="calleg"><i class="cd p1 on"></i>занимались</span> <span class="calleg"><i class="cd p1 jk"></i>джокер</span> <span class="calleg"><i class="cd p1 sk"></i>пропуск с причиной или больничный</span> <span class="calleg"><i class="cd p1 no"></i>нет записи</span>.</p>
     <p><b>Нажми на любой день</b> — откроется окно дня: тренировка («Была» / «Нет»), еда, шаги, степпер, вес. Так удобно дописать вчера или позавчера.</p>
@@ -61,7 +61,6 @@ function startItems() {
     cloudApp()
       ? { ok: (() => { try { return localStorage.getItem(STORE_KEY + ':push') === '1'; } catch (e) { return false; } })(), t: 'Уведомления-напоминания на этом телефоне', short: 'напоминания', act: 'gotoReminders' }
       : { ok: !!S.household.env.calendar, t: 'Напоминания в календаре обоих телефонов', short: 'напоминания', act: 'gotoReminders' },
-    { ok: envDoneCount() >= Math.min(5, (S.household.envItems || []).length), t: 'Место для тренировок: договориться и отметить', short: 'место для тренировок', act: 'gotoEnv' },
     { ok: PIDS.every(id => S.household.contract.signed[id]), t: 'Подписать договор', short: 'договор', act: 'gotoContract' }
   ];
 }
@@ -546,21 +545,21 @@ function pointsBetween(pid, a, b) {
 
 /* ============================ Ещё: меню и разделы ============================ */
 const MORE_MENU = [
-  ['profiles', 'user', 'Профили', 'имена, рост, вес на старте и цель, «зачем»', '#3f86f0'],
-  ['contract', 'signature', 'Договор и фанты', 'правила вдвоём', '#8b6cf6'],
-  ['rewards', 'gift', 'Награды и копилка', 'очки → призы, звания, достижения', '#f2763a'],
+  ['profiles', 'user', 'Профили', 'имена, рост, вес на старте и цель', '#3f86f0'],
+  ['deal', 'gift', 'Договор и награды', 'награды, договор, фанты', '#f2763a'],
   ['course', 'cap', 'Курс «Ленивый старт»', 'уроки по минуте в день', '#16a394'],
   ['ref', 'bookopen', 'Как это работает', 'словарик, правила, методика', '#3a9e63'],
-  ['place', 'mat', 'Место для тренировок', 'договорённости, список меняется под вас', '#d9952a'],
   ['rem', 'bell', 'Напоминания', 'уведомления на телефон, календарь', '#e5484d'],
-  ['install', 'phone', 'На главный экран', 'iPhone и Android', '#5f6b82'],
   ['account', 'lock', 'Аккаунт', 'вход, партнёр, приглашения друзей', '#2f9e8f'],
-  ['data', 'sparkle', 'Данные и ИИ', 'сервер, разбор с ИИ, копия данных', '#6a4ff0'],
+  ['data', 'database', 'Данные', 'сервер, копия данных, что нажимают', '#6a4ff0'],
   ['settings', 'sliders', 'Настройки', 'цель-дедлайн, звук, тема, джокеры, сброс', '#707a8e']
 ];
-const MORE_GROUPS = [['Мы вдвоём', ['profiles', 'contract', 'rewards']], ['Учиться', ['course', 'ref', 'place']], ['Телефон', ['rem', 'install']], ['Данные и настройки', ['account', 'data', 'settings']]];
-const menuTxt = m => m[0] === 'rewards' && !jarOn() ? ['Награды', 'очки → призы, звания, достижения'] : [m[2], m[3]];
+const MORE_GROUPS = [['Мы вдвоём', ['profiles', 'deal']], ['Учиться', ['course', 'ref']], ['Телефон и данные', ['rem', 'account', 'data', 'settings']]];
+const menuTxt = m => [m[2], m[3]];
 function renderMore() {
+  /* разделы, которых больше нет: договор и награды объединились в «Договор и награды», место и «На главный экран» убрали */
+  if (UI.moreSub === 'contract' || UI.moreSub === 'rewards') { UI.dealSub = UI.moreSub; UI.moreSub = 'deal'; saveUI(); }
+  else if (UI.moreSub === 'place' || UI.moreSub === 'install') { UI.moreSub = null; saveUI(); }
   const sub = UI.moreSub, item = MORE_MENU.find(m => m[0] === sub);
   if (!item) {
     const row = id => { const m = MORE_MENU.find(x => x[0] === id), [, ic, , , tint] = m, [t, d] = menuTxt(m); return `<button class="menuitem" data-act="moreSub" data-v="${id}"><span class="mi" style="--tc:${tint}">${ico(ic)}</span><span class="mt"><b>${t}</b><small>${d}</small></span><span class="ma">${ico('chevr')}</span></button>`; };
@@ -573,14 +572,18 @@ function renderMore() {
     case 'profiles': h += PIDS.map(profileCard).join(''); break;
     case 'course': h += lessonsView(); break;
     case 'ref': h += glossaryCard() + techBasicsCard() + guideBody(); break;
-    case 'place': h += `<p class="small" style="margin-top:0"><b>Что это.</b> Не уборка и не покупки, а несколько договорённостей, которые сокращают путь от «надо бы» до «начали». Отметьте, что уже сделали. Пункт не подходит — поменяйте или удалите.</p><div class="card" id="envBox">${envBody()}</div>`; break;
-    case 'rewards': h += jarCard() + rewardsCard() + `<div class="section-title">Звания и достижения</div>` + achView(); break;
-    case 'contract': h += forfeitCard() + contractCard(); break;
+    case 'deal': {
+      const ds = ['rewards', 'contract', 'forfeits'].includes(UI.dealSub) ? UI.dealSub : 'rewards';
+      h += `<div class="seg">${[['rewards', 'Награды'], ['contract', 'Договор'], ['forfeits', 'Фанты']].map(([k, n]) => `<button aria-pressed="${ds === k}" data-act="dealSub" data-v="${k}">${n}</button>`).join('')}</div>`;
+      h += ds === 'rewards' ? jarCard() + rewardsCard() + `<div class="section-title">Звания и достижения</div>` + achView()
+        : ds === 'contract' ? contractCard()
+        : forfeitCard();
+      break;
+    }
     case 'rem': h += remindersCard(); break;
     case 'account': h += accountCard(); break;
     case 'data': h += dataCard(); break;
     case 'settings': h += deadlineCard() + appearanceCard() + settingsCard(); break;
-    case 'install': h += installCard(); break;
   }
   return h;
 }
@@ -715,7 +718,7 @@ function openForfeitPick(pid, start) {
   openModal(`${mHead(`${hic('dice')}Фант`)}<p style="margin-top:0"><b>${esc(p.name)}</b>: два дня подряд без тренировки. <b>${esc(partner.name)}</b>, выбирай фант — или пусть решит случай.</p>
     <div class="optlist">${forfeitList().map((f, i) => `<button data-act="forfeitChoose" data-i="${i}"><b>${esc(f)}</b></button>`).join('')}</div>
     <button class="btn accent block" data-act="forfeitRandom" style="margin-top:10px">${ico('dice')} Наугад</button>
-    <p class="tiny">Это игра, а не наказание. После фанта — начинаем заново, с Минимума. Список меняется в «Ещё → Договор и фанты».</p>`);
+    <p class="tiny">Это игра, а не наказание. После фанта — начинаем заново, с Минимума. Список меняется в «Ещё → Договор и награды → Фанты».</p>`);
 }
 function rollForfeit() {
   const list = forfeitList(), fin = Math.floor(Math.random() * list.length);
@@ -739,14 +742,14 @@ function profileCard(pid) {
   const p = prof(pid), tr = weightTrend(pid), ms = measuresOf(pid), first = ms[0];
   const f = (k, label, type = 'number', extra = '') => `<div class="field"><label for="pf-${pid}-${k}">${label}</label><input id="pf-${pid}-${k}" type="${type}" ${extra} value="${esc(p[k] ?? '')}" data-change="pf" data-pid="${pid}" data-k="${k}" data-type="${type === 'number' || extra.includes('decimal') ? 'num' : 'str'}"></div>`;
   return `<div class="card"><h2><span class="who"><i class="dot ${pid}"></i>${esc(p.name)}</span></h2>
-    ${f('name', 'Имя', 'text', 'maxlength="20"')}${f('age', 'Возраст', 'number', 'inputmode="numeric"')}${f('height', 'Рост, см', 'number', 'inputmode="numeric"')}
-    ${f('start', 'Дата старта', 'date', `max="${today()}"`)}${f('startWeight', 'Вес на старте, кг', 'text', 'inputmode="decimal"')}${f('goalWeight', 'Хочу весить, кг', 'text', `inputmode="decimal" placeholder="например, ${p.sex === 'm' ? 82 : 61}"`)}
+    ${f('name', 'Имя', 'text', 'maxlength="20"')}
+    <div class="pf2">${f('age', 'Возраст', 'number', 'inputmode="numeric"')}${f('height', 'Рост, см', 'number', 'inputmode="numeric"')}</div>
+    ${f('start', 'Дата старта', 'date', `max="${today()}"`)}
+    <div class="pf2">${f('startWeight', 'Вес на старте, кг', 'text', 'inputmode="decimal"')}${f('goalWeight', 'Хочу весить, кг', 'text', `inputmode="decimal" placeholder="${p.sex === 'm' ? 'напр., 82' : 'напр., 61'}"`)}
+    </div>
     <div class="sync"><span>${ico('scale')}Сейчас (среднее за 7 дней): <b>${tr ? fmtNum(tr.nowAvg) + ' кг' : '—'}</b></span><span class="tiny">«Вес на старте» и вес в Дневнике за день старта — одно и то же значение: меняется в любом месте.</span>
       <span>${ico('ruler')}Стартовые замеры: ${first ? `талия ${cell(first.waist)} см · ${fmtD(first.date)}` : 'ещё нет'}</span>
-      <div class="btn-row"><button class="btn ghost small" data-act="goto" data-tab="progress">История замеров</button><button class="btn ghost small" data-act="tab" data-tab="diary">Дневник</button></div></div>
-    <div class="field col"><label>Зачем мне это (своими словами) — покажу, когда будет лень</label>
-      <input class="wide" type="text" maxlength="140" placeholder="${p.sex === 'm' ? 'Чтобы шея не болела по утрам' : 'Влезть в любимые джинсы'}" value="${esc(p.why[0] || '')}" data-change="pf" data-pid="${pid}" data-k="why0" style="margin-top:6px">
-      <input class="wide" type="text" maxlength="140" placeholder="${p.sex === 'm' ? 'На море — без футболки' : 'Чтобы ребёнок видел маму спортивной'}" value="${esc(p.why[1] || '')}" data-change="pf" data-pid="${pid}" data-k="why1" style="margin-top:6px"></div></div>`;
+      <div class="btn-row"><button class="btn ghost small" data-act="goto" data-tab="progress">История замеров</button><button class="btn ghost small" data-act="tab" data-tab="diary">Дневник</button></div></div></div>`;
 }
 function jarCard() {
   const h0 = S.household, jar = jarEarned(), paid = jarPaidSum(), due = jar - paid;
@@ -790,12 +793,8 @@ function openOnboarding(step = 0) {
     const f = (k, label, type = 'number', extra = '') => `<div class="field"><label>${label}</label><input type="${type}" ${extra} value="${esc(p[k] ?? '')}" data-change="pf" data-pid="${pid}" data-k="${k}" data-type="${type === 'number' || extra.includes('decimal') ? 'num' : 'str'}"></div>`;
     return `<div class="card"><h3 style="margin-top:0"><span class="who"><i class="dot ${pid}"></i>${pid === 'p1' ? 'Он' : 'Она'}</span></h3>${f('name', 'Как называть', 'text', 'maxlength="20"')}${f('age', 'Возраст', 'number', 'inputmode="numeric"')}${f('height', 'Рост, см', 'number', 'inputmode="numeric"')}${f('startWeight', S.onboarded ? 'Вес на старте, кг' : 'Вес сейчас, кг', 'text', 'inputmode="decimal"')}${f('goalWeight', 'Хочу весить, кг', 'text', `inputmode="decimal" placeholder="например, ${pid === 'p1' ? 82 : 61}"`)}</div>`;
   }).join('');
-  if (ONB === 2) body = `<h2>Зачем вам это?</h2><p class="small muted">Своими словами, по-честному. Когда будет лень, я покажу именно эти фразы: свои слова убеждают сильнее чужих.</p>` + PIDS.map(pid => {
-    const p = prof(pid);
-    return `<div class="card"><h3 style="margin-top:0"><span class="who"><i class="dot ${pid}"></i>${esc(p.name)}</span></h3>
-      <input class="wide" type="text" maxlength="140" placeholder="${p.sex === 'm' ? 'Чтобы шея не болела по утрам' : 'Влезть в любимые джинсы'}" value="${esc(p.why[0] || '')}" data-change="pf" data-pid="${pid}" data-k="why0">
-      <input class="wide" type="text" maxlength="140" placeholder="${p.sex === 'm' ? 'На море — без футболки' : 'Чтобы ребёнок видел маму спортивной'}" value="${esc(p.why[1] || '')}" data-change="pf" data-pid="${pid}" data-k="why1" style="margin-top:8px"></div>`;
-  }).join('') + `<div class="card"><div class="field"><label>К чему готовимся</label><input type="text" maxlength="30" value="${esc(h0.deadline.title)}" data-change="hh" data-path="deadline.title"></div>
+  if (ONB === 2) body = `<h2>К чему готовимся?</h2><p class="small muted">Событие, к которому нужно прийти в форме, — хороший дедлайн. Можно пропустить.</p>
+    <div class="card"><div class="field"><label>К чему готовимся</label><input type="text" maxlength="30" value="${esc(h0.deadline.title)}" data-change="hh" data-path="deadline.title"></div>
     <div class="field"><label>Когда</label><input type="date" value="${esc(h0.deadline.date)}" data-change="hh" data-path="deadline.date"></div></div>`;
   if (ONB === 3) body = `<h2>Когда и чем</h2>
     <div class="card"><h3 style="margin-top:0">Напоминания</h3><div class="field"><div><div class="lab">После укладывания</div><div class="hint">основное</div></div><input type="time" value="${esc(r.main)}" data-change="hh" data-path="reminders.main"></div>
@@ -819,7 +818,7 @@ function openOnboarding(step = 0) {
       <button class="btn ghost block" data-act="onbGo" data-to="openCheckin">${ico('ruler')} Стартовые замеры: вес, талия, шея</button>
       <button class="btn ghost block" data-act="onbGo" data-to="openTest">${ico('gauge')} Стартовый тест силы</button>
       <button class="btn ghost block" data-act="downloadIcs">${ico('calendar')} Напоминания в календарь (.ics)</button></div>
-    <p class="tiny">Место для тренировок обсудите потом — пункт «Старт» на главной. Первые 2 недели темп мягкий: важнее не разболеться и не бросить.</p>`;
+    <p class="tiny">Первые 2 недели темп мягкий: важнее не разболеться и не бросить.</p>`;
   const nav = `<div class="btn-row" style="margin-top:14px">${ONB > 0 ? '<button class="btn ghost" data-act="onbPrev">Назад</button>' : ''}${ONB < ONB_STEPS - 1 ? '<button class="btn accent" data-act="onbNext">Дальше</button>' : '<button class="btn accent big block" data-act="onbDone">Поехали!</button>'}</div>`
     + (S.onboarded ? '<button class="btn ghost block" data-act="closeModal" style="margin-top:8px">Закрыть — всё уже сохранено</button>' : '');   // повторная настройка: можно выйти на любом шаге
   openModal(`<div class="onb-step">${dots}${body}</div>${nav}`, () => { if (S.onboarded) render(); }, { sticky: !S.onboarded });
@@ -864,10 +863,9 @@ Object.assign(A, {
     saveUI(); render(); window.scrollTo(0, 0);
   },
   gotoReminders: () => A.goto({ tab: 'more', sub: 'rem' }),
-  gotoContract: () => A.goto({ tab: 'more', sub: 'contract' }),
-  gotoEnv: () => { ENV_EDIT = false; A.goto({ tab: 'more', sub: 'place' }); },
   pathRef: () => A.goto({ tab: 'more', sub: 'ref' }),
-  moreSub: d => { ENV_EDIT = false; UI.moreSub = d.v; saveUI(); render(); window.scrollTo(0, 0); },
+  dealSub: d => { UI.dealSub = d.v; saveUI(); render(); window.scrollTo(0, 0); },
+  moreSub: d => { UI.moreSub = d.v; saveUI(); render(); window.scrollTo(0, 0); },
   moreBack: () => { UI.moreSub = null; saveUI(); render(); window.scrollTo(0, 0); },
   help: d => openHelp(d.topic),
   startToggle: () => { UI.startOpen = !UI.startOpen; saveUI(); render(); },

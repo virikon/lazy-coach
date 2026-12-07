@@ -944,9 +944,6 @@ details.lvlall summary { margin-top: 8px; }
 .ownrow .delta { min-width: 46px; text-align: right; font-weight: 750; font-size: 14px; }
 .minispark { width: 84px; height: 26px; flex: none; }
 
-.fweek { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-.fweek .lab .ico { color: var(--accent); }
-.fweek .hint { font-size: 12px; color: var(--ink-3); margin: 2px 0 6px; }
 .syncbox { display: flex; flex-direction: column; gap: 6px; }
 .syncbox > b { display: flex; align-items: center; gap: 8px; }
 .syncbox > b .ico { color: var(--accent); width: 19px; height: 19px; }
@@ -1131,13 +1128,17 @@ details.ainote summary { color: var(--ink); }
 .dx-dg .v.warn { color: var(--warn-ink); }
 .dx-dg .v.mut { color: var(--ink-3); font-weight: 500; }
 .dx-moredays { margin: 2px 0 4px; }
-.dx-fw .lab { display: block; margin: 10px 0 5px; }
-.dx-fw textarea { min-height: 64px; }
-.dx-fwnav { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .dx-static .chip { cursor: default; }
 .dx-static .chip .ico, .dx-static .chip .emo { color: var(--ink-3); }
-.card-head.dx-trh { margin: 14px 0 6px; }
-.card-head.dx-trh h3 { margin: 0; }
+/* «Вес и замеры»: выбор дня (Сегодня / Вчера + точная дата) над полями веса */
+.dx-wrow { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; }
+.dx-wseg { flex: none; min-width: 0; }
+.dx-wseg button { padding: 6px 12px; min-height: 34px; font-size: 13px; white-space: nowrap; }
+.dx-wdate { flex: 1; min-width: 0; }
+/* Профили: короткие поля — по два в ряд */
+.pf2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.pf2 .field { flex-direction: column; align-items: stretch; }
+.pf2 .field input { width: 100%; text-align: left; }
 /* окно дня: две колонки — он и она */
 .dx-head h2 { font-size: 19px; }
 .dx-head .iconbtn:disabled { opacity: .3; }

@@ -44,7 +44,7 @@ const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 let S = null;
 let memo = null;
 
-/* «О нас — для ИИ»: шаблон, который пара дописывает под себя (Ещё → Данные и ИИ). Чем точнее — тем точнее советы. */
+/* «О нас — для ИИ»: шаблон, который пара дописывает под себя (Дневник → ИИ). Чем точнее — тем точнее советы. */
 const DEFAULT_CONTEXT =
 `Кто мы: возраст, есть ли маленькие дети и питомцы, когда удобно заниматься (например: вечером после укладывания, в выходные днём).
 Он: уровень (сколько отжиманий подряд), цель (например: убрать живот, крепкая спина).
@@ -725,14 +725,11 @@ function insights() {
   const justStarted = S.onboardedAt && daysBetween(S.onboardedAt, t) < 3;
   const synced = typeof SYNC !== 'undefined' && (SYNC.on || syncAvailable());      // облачная версия синхронизирует сама
   if (!synced && S.household.devices === 'two' && dow === 0 && !S.events.some(e => e.type === 'export' && daysBetween(e.date, t) < 6))
-    out.push({ key: 'sync', tone: 'info', icon: '📲', html: `<b>Обменяйтесь данными:</b> «Ещё → Данные и ИИ → Сохранить копию» — отправьте файл в мессенджер и загрузите на втором телефоне. Записи объединятся.` });
-  /* в конце недели — описать еду словами (вс; в пн — за прошлую неделю) */
-  const fwWs = dow === 1 ? addDays(weekStart(t), -7) : weekStart(t), fwMiss = PIDS.filter(id => !((S.foodWeek || {})[fwWs] || {})[id] && prof(id).start <= addDays(fwWs, 6));
-  if ((dow === 0 || dow === 1) && S.onboarded && fwMiss.length)
-    out.push({ key: 'foodweek', tone: 'info', icon: '🍽', html: `<b>Как ели на ${dow === 1 ? 'прошлой' : 'этой'} неделе?</b> Пару фраз своими словами — ${fwMiss.map(id => esc(prof(id).name)).join(' и ')}. Без калорий, на глаз: ИИ разберёт это в отчёте.`, actions: [{ act: 'foodWeekGo', ws: fwWs, label: '✍️ Написать' }] });
+    out.push({ key: 'sync', tone: 'info', icon: '📲', html: `<b>Обменяйтесь данными:</b> «Ещё → Данные → Сохранить копию» — отправьте файл в мессенджер и загрузите на втором телефоне. Записи объединятся.` });
+  /* понедельник — день разбора с ИИ; tone 'ai' — карточка показывается на главном экране */
   const lastAi = (S.aiNotes || []).slice(-1)[0], since = S.onboardedAt || PIDS.map(id => prof(id).start).sort()[0];
-  if ((dow === 0 || dow === 1) && S.onboarded && daysBetween(since, t) >= 6 && (!lastAi || daysBetween(lastAi.date, t) >= 6))
-    out.push({ key: 'ai', tone: 'info', icon: '🤖', html: `<b>Неделя прошла — время разбора с ИИ.</b> Скопируйте отчёт, отдайте ИИ, а его ответ сохраните: советы лягут в «Результаты недели от ИИ», а изменения программы применятся после проверки.`, actions: [{ act: 'goto', tab: 'more', sub: 'data', label: '🤖 Разбор с ИИ' }] });
+  if (dow === 1 && S.onboarded && daysBetween(since, t) >= 6 && (!lastAi || daysBetween(lastAi.date, t) >= 6))
+    out.push({ key: 'ai', tone: 'ai', icon: '🤖', html: `<b>Понедельник — время разбора с ИИ.</b> Скопируйте отчёт, отдайте ИИ, а его ответ сохраните: советы лягут в «Результаты недели от ИИ», а изменения программы применятся после проверки.`, actions: [{ act: 'goto', tab: 'diary', sub: 'ai', label: '🤖 Разбор с ИИ' }] });
   if (typeof weekPlan === 'function' && S.onboarded && !justStarted) {
     const target = (dow === 0 || dow === 6) ? addDays(weekStart(t), 7) : weekStart(t);
     if (!weekPlan(target) && (dow === 0 || dow === 6 || dow === 1))
@@ -1007,7 +1004,7 @@ const AI_INSTRUCTIONS =
 
 function patchSpec() {
   const ids = Object.entries(EX).map(([id, e]) => `${id} (${e.name}, уровней: ${e.v.length}${e.needs ? ', нужен ' + e.needs : ''})`).join('; ');
-  return `Формат патча (вставляется в приложение: Ещё → Данные и ИИ → поле «Ответ ИИ» → «Применить ответ ИИ»):
+  return `Формат патча (вставляется в приложение: Дневник → ИИ → поле «Ответ ИИ» → «Сохранить ответ ИИ»):
 \`\`\`json
 {
   "lazycoach_patch": 1,

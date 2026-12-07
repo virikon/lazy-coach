@@ -6,7 +6,7 @@
 
 const DX_N = 10;                                            // сколько дней в ленте сразу
 const DX_LAB = { food: 'еда', steps: 'шаги', train: 'тренировка' }, DX_ORDER = ['food', 'steps', 'train'];
-const DX_SUBS = [['days', 'По дням', 'вы оба рядом — нажми на день'], ['body', 'Вес и замеры', 'вес, замеры, тест силы'], ['results', 'Итоги', 'вы оба на одном экране']];
+const DX_SUBS = [['days', 'По дням', 'вы оба рядом — нажми на день'], ['body', 'Вес и замеры', 'вес, замеры, тест силы'], ['results', 'Итоги', 'вы оба на одном экране'], ['ai', 'ИИ', 'разбор недели с ИИ']];
 const DX_PER = [['week', 'Неделя'], ['month', 'Месяц'], ['all', 'С начала']];
 const DX_CHARTS = [['w', 'Вес, %'], ['waist', 'Талия, %'], ['min', 'Минуты'], ['push', 'Отжимания']];
 let DX = null;                                              // открытое окно дня: { date, opts: { recap }, more }
@@ -143,7 +143,7 @@ function dxSheet() {
       ${PIDS.filter(pid => dxActive(pid, d)).map(pid => `<div class="dx-notes"><div class="lab">${dxWho(pid)}</div>
         <textarea rows="2" maxlength="500" data-change="dxNote" data-k="note" data-pid="${pid}" data-d="${d}" placeholder="Заметка дня: как спали, что помешало, что получилось" aria-label="${esc(prof(pid).name)}: заметка дня">${esc(dayRec(pid, d).note || '')}</textarea>
         <textarea rows="2" maxlength="300" data-change="dxNote" data-k="foodNote" data-pid="${pid}" data-d="${d}" placeholder="Что ел(а) — по желанию: «вечером чипсы», «весь день по плану»" aria-label="${esc(prof(pid).name)}: что ел(а)">${esc(dayRec(pid, d).foodNote || '')}</textarea></div>`).join('')}
-      <button class="linkbtn" data-act="dxRules">${ico('sliders', 'in')} Изменить правила еды и свои отметки</button></details>`;
+      <button class="linkbtn" data-act="dxRules">${ico('sliders', 'in')} Изменить правила еды</button></details>`;
   }
   h += `<div class="dx-foot"><button class="btn big block accent" data-act="dxDone">Готово</button></div>`;
   return h;
@@ -154,7 +154,12 @@ function renderDiary() {
   const sub = DX_SUBS.some(x => x[0] === UI.diarySub) ? UI.diarySub : 'days', cur = DX_SUBS.find(x => x[0] === sub);
   let h = topbar('Дневник', cur[2]);
   h += `<div class="seg dx-seg">${DX_SUBS.map(([k, n]) => `<button aria-pressed="${sub === k}" data-act="dxSub" data-v="${k}">${n}</button>`).join('')}</div>`;
-  return h + (sub === 'body' ? dxBodyView() : sub === 'results' ? dxResultsView() : dxDaysView());
+  return h + (sub === 'body' ? dxBodyView() : sub === 'results' ? dxResultsView() : sub === 'ai' ? dxAiView() : dxDaysView());
+}
+
+/* ---------- ИИ: разбор недели ---------- */
+function dxAiView() {
+  return aiCard() + aiNotesCard() + aiContextCard();
 }
 
 /* ---------- По дням ---------- */
@@ -163,7 +168,7 @@ function dxDaysView() {
   for (let d = t; d >= first && days.length < n; d = addDays(d, -1)) days.push(d);
   let h = days.length ? days.map(dxDayCard).join('') : '<div class="card"><p class="small muted" style="margin:0">Дни появятся с даты старта в профилях.</p></div>';
   if (days.length && days[days.length - 1] > first) h += `<button class="btn ghost block dx-moredays" data-act="dxMore">${ico('chevd')} Показать ещё</button>`;
-  return h + dxFoodWeekCard() + dxRulesCard();
+  return h + dxTrkCard();
 }
 function dxTrainSum(pid, d) {
   const st = dayStatus(pid, d), r = dayRec(pid, d), ss = dxSess(pid, d);
@@ -193,27 +198,24 @@ function dxDayCard(d) {
     <span class="dx-dg"><span></span>${PIDS.map(id => `<span class="h">${dxWho(id)}</span>`).join('')}
     ${rows.map(([l, f]) => `<span class="l">${l}</span>${PIDS.map(id => dxActive(id, d) ? f(id) : v('mut', '—')).join('')}`).join('')}</span></button>`;
 }
-/* Еда за неделю словами — раз в неделю, на глаз; уходит в отчёт для ИИ (неделя — та, что в DIARY, иначе текущая) */
-function dxFoodWeekCard() {
-  const t = diaryDate(), ws = weekStart(t), cur = weekStart(today()), w = (S.foodWeek || {})[ws] || {};
-  return `<div class="card dx-fw" id="fweek"><div class="card-head"><h2>${hic('note')}Еда за неделю словами</h2><span class="tiny">${esc(weekLabel(t))}</span></div>
-    <p class="tiny" style="margin-top:0">Раз в неделю, на глаз: что ели, где сорвались, что получилось. Калории не нужны — ИИ разберёт и подскажет 1–2 замены.</p>
-    ${PIDS.map(pid => `<label class="lab" for="fw-${pid}">${dxWho(pid)}</label><textarea id="fw-${pid}" rows="2" maxlength="800" data-change="dxFoodWeek" data-ws="${ws}" data-pid="${pid}" placeholder="Например: дома в основном нормально; 2 вечера чипсы; в субботу пицца" aria-label="${esc(prof(pid).name)}: еда за неделю">${esc(w[pid] || '')}</textarea>`).join('')}
-    <div class="dx-fwnav"><button class="linkbtn" data-act="dxFw" data-v="-1">${ico('chevl', 'in')} прошлая неделя</button>${ws < cur ? `<button class="linkbtn" data-act="dxFw" data-v="1">следующая ${ico('chevr', 'in')}</button>` : ''}</div></div>`;
-}
-/* Правила еды (общие) и свои отметки — здесь их меняют; отмечают — в окне дня */
-function dxRulesCard() {
-  const fr = foodRules(), fg = foodGoal(), trs = S.household.trackers || [];
-  const trIco = x => emoIco(x.icon || '📌', '', 'pin');
+/* Правила еды (общие) — живут во вкладке «Еда → Правила еды»; здесь их меняют, отмечают — в окне дня */
+function foodRulesCard() {
+  const fr = foodRules(), fg = foodGoal();
   let h = `<div class="card dx-rules" id="dx-rules"><div class="card-head"><h2>${hic('utensils', 'good')}Правила еды ${helpBtn('food')}</h2><button class="linkbtn" data-act="foodEdit">${FOOD_EDIT ? 'готово' : 'изменить'}</button></div>`;
   h += FOOD_EDIT ? `<p class="small muted" style="margin-top:0">Правила общие для вас двоих. Бонус +1 — за ${fg} из ${fr.length}.</p>
       ${fr.map(f => `<div class="sessrow"><span>${emoIco(f.icon || '🍽', '', 'utensils')}${esc(f.name)}${f.hint ? `<br><span class="tiny">${esc(f.hint)}</span>` : ''}</span><button class="iconbtn sm" data-act="foodDel" data-id="${esc(f.id)}" aria-label="Убрать правило">${ico('trash')}</button></div>`).join('')}
       <div class="addrow"><input id="food-new" type="text" maxlength="50" placeholder="Своё правило, например «Ужин до 21:00»" aria-label="Новое правило"><button class="btn ghost small" data-act="foodAdd">Добавить</button></div>
       <div class="chips" style="margin-top:8px">${FOOD_IDEAS.filter(x => !fr.some(f => f.name === x.name)).map(x => `<button class="chip" data-act="foodIdea" data-i="${FOOD_IDEAS.indexOf(x)}">${ico('plus')} ${esc(x.name)}</button>`).join('')}</div>
       ${S.household.foodRules ? '<button class="linkbtn" data-act="foodReset" style="margin-top:8px">вернуть 4 стандартных</button>' : ''}`
-    : `<p class="tiny" style="margin-top:0">Общие для вас двоих: ${fg} из ${fr.length} за день — +1 очко. Отмечать — нажми на день.</p>
+    : `<p class="tiny" style="margin-top:0">Общие для вас двоих: ${fg} из ${fr.length} за день — +1 очко. Отмечать — в Дневнике, нажми на день.</p>
       <div class="chips dx-static">${fr.map(f => `<span class="chip">${emoIco(f.icon || '🍽', '', 'utensils')}${esc(f.name)}</span>`).join('')}</div>`;
-  h += `<div class="card-head dx-trh"><h3>${ico('pin')}Свои отметки</h3>${trs.length ? `<button class="linkbtn" data-act="trkEdit">${TRK_EDIT ? 'готово' : 'изменить'}</button>` : ''}</div>`;
+  return h + `</div>`;
+}
+/* Свои отметки (вода, сон, витамины…) — остаются в Дневнике «По дням»; отмечают — в окне дня */
+function dxTrkCard() {
+  const trs = S.household.trackers || [];
+  const trIco = x => emoIco(x.icon || '📌', '', 'pin');
+  let h = `<div class="card dx-trk" id="dx-trk"><div class="card-head"><h2>${hic('pin')}Свои отметки</h2>${trs.length ? `<button class="linkbtn" data-act="trkEdit">${TRK_EDIT ? 'готово' : 'изменить'}</button>` : ''}</div>`;
   h += trs.length ? (TRK_EDIT
       ? trs.map(x => `<div class="sessrow"><span>${trIco(x)}${esc(x.name)}${x.type === 'num' ? ` <span class="tiny">(${esc(x.unit || '')}${x.goal ? ', цель ' + esc(x.goal) : ''})</span>` : ''}</span><button class="iconbtn sm" data-act="trkDel" data-id="${esc(x.id)}" aria-label="Удалить отметку">${ico('trash')}</button></div>`).join('')
       : `<div class="chips dx-static">${trs.map(x => `<span class="chip">${trIco(x)}${esc(x.name)}</span>`).join('')}</div>`)
@@ -222,12 +224,22 @@ function dxRulesCard() {
 }
 
 /* ---------- Вес и замеры ---------- */
+/* Вес пишем за выбранный день (UI.dxWDate): по умолчанию сегодня, можно вчера или любой день со старта */
+function dxWDate() {
+  const t = today(), s0 = dxStart();
+  const ok = /^\d{4}-\d{2}-\d{2}$/.test(UI.dxWDate || '') && UI.dxWDate <= t && UI.dxWDate >= s0;
+  if (!ok) UI.dxWDate = t;
+  return UI.dxWDate;
+}
 function dxBodyView() {
-  const t = today(), tr = Object.fromEntries(PIDS.map(id => [id, weightTrend(id)]));
+  const t = today(), wd = dxWDate(), tr = Object.fromEntries(PIDS.map(id => [id, weightTrend(id)]));
   const dv = (x, dec = 1) => x == null ? '<span class="dx-v">—</span>' : `<span class="dx-v ${x < -0.05 ? 'good' : x > 0.05 ? 'bad' : ''}">${Math.abs(x) < 0.05 ? '±0' : fmtSigned(x, dec)}</span>`;
+  const wdLab = wd === t ? 'сегодня' : wd === addDays(t, -1) ? 'вчера' : fmtD(wd);
   let h = `<div class="card dx-w"><div class="card-head"><h2>${hic('scale')}Вес</h2><span class="tiny">утром, до еды</span></div>
+    <div class="dx-wrow"><div class="seg dx-wseg">${[['today', 'Сегодня'], ['yday', 'Вчера']].map(([k, n]) => `<button aria-pressed="${wd === (k === 'today' ? t : addDays(t, -1))}" data-act="dxWDay" data-v="${k}">${n}</button>`).join('')}</div>
+      <input class="dx-wdate" type="date" value="${wd}" min="${dxStart()}" max="${t}" data-change="dxWDate" aria-label="Дата взвешивания"></div>
     <div class="dx-grid dx-g3"><span></span>${PIDS.map(id => `<span class="dx-h">${dxWho(id)}</span>`).join('')}
-    <span class="dx-l">Сегодня, кг</span>${PIDS.map(pid => `<div class="dx-c">${dxActive(pid, t) ? `<input class="dx-in" type="text" inputmode="decimal" value="${esc(dayRec(pid, t).weight ?? '')}" placeholder="${(w => w ? fmtNum(w) : '—')(dxLastW(pid, t))}" data-change="dxNum" data-pid="${pid}" data-d="${t}" data-k="weight" aria-label="${esc(prof(pid).name)}: вес сегодня, кг">` : '—'}</div>`).join('')}
+    <span class="dx-l">Вес за ${wdLab}, кг</span>${PIDS.map(pid => `<div class="dx-c">${dxActive(pid, wd) ? `<input class="dx-in" type="text" inputmode="decimal" value="${esc(dayRec(pid, wd).weight ?? '')}" placeholder="${(w => w ? fmtNum(w) : '—')(dxLastW(pid, wd))}" data-change="dxNum" data-pid="${pid}" data-d="${wd}" data-k="weight" aria-label="${esc(prof(pid).name)}: вес за ${wdLab}, кг">` : '—'}</div>`).join('')}
     <span class="dx-l">Среднее за 7 дней</span>${PIDS.map(pid => `<span class="dx-v">${tr[pid] ? fmtNum(tr[pid].nowAvg) : '—'}</span>`).join('')}
     <span class="dx-l">За неделю</span>${PIDS.map(pid => dv(tr[pid] ? tr[pid].deltaWeek : null)).join('')}
     <span class="dx-l">Со старта</span>${PIDS.map(pid => dv(tr[pid] ? tr[pid].deltaTotal : null)).join('')}</div>
@@ -450,18 +462,13 @@ Object.assign(A, {
     if (opts.recap) toast(`✅ Вчерашний день закрыт · ${pids.map(id => `${prof(id).name} +${dxDayPts(id, d)}`).join(', ')}`);
   },
   dxRules: () => {
-    DX = null; closeModal(true); FOOD_EDIT = true; UI.tab = 'diary'; UI.diarySub = 'days'; saveUI(); render();
+    DX = null; closeModal(true); UI.tab = 'food'; UI.foodSub = 'rules'; saveUI(); render();
     setTimeout(() => { const el = $('#dx-rules'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
   },
   dxPer: d => { UI.dxPer = d.v; saveUI(); render(); },
   dxChart: d => { UI.dxChart = d.v; saveUI(); render(); },
-  dxFw: d => { const ws = addDays(weekStart(diaryDate()), 7 * (+d.v || 0)); DIARY = ws < weekStart(today()) ? addDays(ws, 6) : null; render(); },
-  /* «Как ели на неделе?» из заметок: Дневник → По дням → блок «Еда за неделю словами» за эту неделю */
-  foodWeekGo: d => {
-    DIARY = d.ws && d.ws < weekStart(today()) ? addDays(d.ws, 6) : null; FOOD_EDIT = false;
-    UI.tab = 'diary'; UI.diarySub = 'days'; saveUI(); render();
-    setTimeout(() => { const el = $('#fweek'); if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); const ta = $$('textarea', el).find(x => !x.value) || $('textarea', el); if (ta) ta.focus({ preventScroll: true }); }, 60);
-  }
+  /* «Вес и замеры»: Сегодня / Вчера одним нажатием (точная дата — в поле рядом) */
+  dxWDay: d => { UI.dxWDate = d.v === 'yday' ? addDays(today(), -1) : today(); saveUI(); render(); }
 });
 
 Object.assign(C, {
@@ -499,11 +506,11 @@ Object.assign(C, {
     if (!PIDS.includes(d.pid) || !['note', 'foodNote'].includes(d.k)) return;
     setDay(d.pid, d.d, { [d.k]: el.value.trim().slice(0, d.k === 'note' ? 500 : 300) || null }); save();
   },
-  dxFoodWeek: (d, el) => {
-    if (!PIDS.includes(d.pid) || !d.ws) return;
-    const v = el.value.trim().slice(0, 800), w = (S.foodWeek = S.foodWeek || {})[d.ws] = S.foodWeek[d.ws] || {};
-    if (v) w[d.pid] = v; else delete w[d.pid];
-    save(); if (v) toast('📝 Неделя записана — попадёт в отчёт для ИИ');
+  /* «Вес и замеры»: точная дата взвешивания — со старта и до сегодня */
+  dxWDate: (d, el) => {
+    const v = el.value, t = today(), s0 = dxStart();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '') || v > t || v < s0) { toast('Дата — от старта до сегодня'); el.value = UI.dxWDate || t; return; }
+    UI.dxWDate = v; saveUI(); dxLater(render);
   }
 });
 
@@ -511,7 +518,7 @@ if (typeof ACT_LABELS === 'object') Object.assign(ACT_LABELS, {
   dxSub: 'Дневник: раздел', dxOpen: 'Дневник: открыли день', dxDay: 'Окно дня: листали дни', dxMore: 'Дневник: показать ещё',
   dxWas: 'Окно дня: «Была» / записать', dxNo: 'Окно дня: «Нет» — почему', dxSess: 'Окно дня: открыли запись', dxFoodAll: 'Окно дня: еда «все»',
   dxDone: 'Окно дня: Готово', recapOpen: 'Итог вчера — открыли', dxPer: 'Итоги: период', dxChart: 'Итоги: график', dxRules: 'Окно дня: правила еды',
-  dxFw: 'Еда за неделю: листали', '~dxFood': 'Окно дня: еда', '~dxNum:weight': 'Окно дня: вес', '~dxNum:steps': 'Окно дня: шаги',
+  dxWDay: 'Вес: сегодня / вчера', '~dxWDate': 'Вес: выбрали дату', '~dxFood': 'Окно дня: еда', '~dxNum:weight': 'Окно дня: вес', '~dxNum:steps': 'Окно дня: шаги',
   '~dxNum:stepper': 'Окно дня: степпер', '~dxPause': 'Окно дня: больничный', '~dxTrk': 'Окно дня: свои отметки', '~dxNote:note': 'Окно дня: заметка',
-  '~dxNote:foodNote': 'Окно дня: что ели', '~dxFoodWeek': 'Еда за неделю словами'
+  '~dxNote:foodNote': 'Окно дня: что ели'
 });
