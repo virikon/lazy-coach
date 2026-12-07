@@ -131,6 +131,22 @@ function ok(cond, what) { n++; if (!cond) throw new Error('НЕ ПРОШЛО: ' 
   r = await api('push', V, { op: 'sub', sub: { endpoint: ep, keys: { p256dh: 'k', auth: 'a' } }, pids: ['p1'], tz: -180 }); ok(r.json.ok, 'подписка на напоминания');
   r = await api('push', V, { op: 'status', endpoint: ep }); ok(r.json.on, 'подписка видна');
 
+  /* --- «Итог вчера»: кому утром напомнить (то же правило, что recapPending в приложении) --- */
+  {
+    const { _q, dueTypes } = require('../deploy/function/push.js');
+    const y = '2026-12-06', U = (k, v) => ({ k, v: JSON.stringify(v), t: Date.now() });
+    r = await api('sync', V, { cursor: 0, units: [U(`ses/rc-${RUN}`, { id: 'rc-' + RUN, pid: 'p1', date: y, kind: 'short' }), U(`dy/p1/${y}/food/f1`, true), U(`dy/p1/${y}/steps`, 5000), U(`dy/p2/${y}/steps`, 3000), U(`dy/p2/${y}/food/f1`, true)] });
+    const sp = r.json.space;
+    let w = await _q.recapWho(db, sp, Date.now(), y); ok(!w.has('p1') && w.has('p2'), 'итог вчера: у первого всё отмечено, у второго нет тренировки');
+    await api('sync', V, { cursor: 0, units: [U(`dy/p2/${y}/skip/r`, 'tired')] });
+    w = await _q.recapWho(db, sp, Date.now(), y); ok(!w.has('p2'), 'итог вчера: причина пропуска закрывает тренировку');
+    w = await _q.recapWho(db, sp, Date.now(), '2026-12-05', { p1: '2026-12-06' }); ok(!w.has('p1') && w.has('p2'), 'итог вчера: до старта профиля не напоминаем');
+    ok(_q.dayBefore('2026-03-01') === '2026-02-28', 'вчера для 1 марта');
+    const at9 = Date.UTC(2026, 11, 7, 6, 5);     // 09:05 по Москве (tz −180)
+    ok(dueTypes({ tz: -180 }, {}, at9).types.some(x => x.id === 'recap'), 'итог вчера по умолчанию в 09:00');
+    ok(!dueTypes({ tz: -180 }, { recap: 'off' }, at9).types.some(x => x.id === 'recap'), 'итог вчера выключается');
+  }
+
   /* --- старый вход пары (до регистрации) --- */
   if (!YDB) {
     process.env.LC_LOGIN = 'Legacy'; process.env.LC_SALT = 'salt1';

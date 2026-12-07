@@ -108,6 +108,7 @@ const ICO = {
   tv: '<rect x="3" y="6" width="18" height="12.6" rx="2.2"/><path d="M8.4 21h7.2M9 3l3 3 3-3"/>',
   activity: '<path d="M3 12h3.8l2.6-6.2 5.2 12.4 2.6-6.2H21"/>',
   walk: '<circle cx="13.2" cy="4.6" r="1.8"/><path d="m9.2 20.6 2.4-5.6 2.6 2.4v3.2M7.6 11.4l2.8-3.4h3l2 3.8 2.4 1M11.6 15l1-6.6"/>',
+  gamepad: '<rect x="2.8" y="7.4" width="18.4" height="10.4" rx="5.2"/><path d="M7.6 10.4v4.4M5.4 12.6h4.4"/><circle cx="15.4" cy="11.4" r="1" fill="currentColor" stroke="none"/><circle cx="17.8" cy="13.8" r="1" fill="currentColor" stroke="none"/>',
   stretch: '<circle cx="12" cy="5" r="1.9"/><path d="M4.6 10.6 12 9l7.4 1.6M12 9v5.6M8 20.2l4-5.6 4 5.6"/>',
   sofa: '<path d="M5 11V8.6A2.6 2.6 0 0 1 7.6 6h8.8A2.6 2.6 0 0 1 19 8.6V11"/><path d="M3.4 12.6a1.6 1.6 0 0 1 3.2 0v1h10.8v-1a1.6 1.6 0 0 1 3.2 0V17a1 1 0 0 1-1 1H4.4a1 1 0 0 1-1-1z"/><path d="M6 18v2M18 18v2"/>',
   car: '<path d="M3.6 16v-3.4l2.1-5.1A2 2 0 0 1 7.6 6.2h8.8a2 2 0 0 1 1.9 1.3l2.1 5.1V16a1 1 0 0 1-1 1H4.6a1 1 0 0 1-1-1z"/><path d="M3.6 12.6h16.8M6.2 17v2M17.8 17v2"/><circle cx="7.6" cy="14.8" r=".95" fill="currentColor" stroke="none"/><circle cx="16.4" cy="14.8" r=".95" fill="currentColor" stroke="none"/>',
@@ -133,7 +134,7 @@ const ICO = {
   cart: '<path d="M3 4h2.2l2.1 10.4a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6.2"/><circle cx="9.6" cy="19.4" r="1.3"/><circle cx="17" cy="19.4" r="1.3"/>'
 };
 /* У вкладок свои иконки — те же, что в наборе */
-const TAB_ICO = { today: 'home', diary: 'book', food: 'utensils', progress: 'chart', program: 'dumbbell', links: 'bookmark', more: 'grid' };
+const TAB_ICO = { today: 'home', food: 'utensils', diary: 'book', train: 'dumbbell', more: 'grid' };
 
 /* Эмодзи из данных → иконка набора (вариационный селектор FE0F отбрасывается) */
 const EMO = {

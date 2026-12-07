@@ -13,11 +13,15 @@ if (DEMO) {
   if (['light', 'dark', 'auto'].includes(theme)) { UI.theme = theme; applyTheme(); render(); }
   if (QS.has('still')) document.documentElement.classList.add('still');
   if (QS.get('scroll')) setTimeout(() => window.scrollTo(0, +QS.get('scroll')), 300);
-  if (tab) { UI.tab = tab; UI.moreSub = sub || null; UI.foodSub = tab === 'food' ? sub : null; if (QS.get('shop')) UI.shopH = QS.get('shop'); render(); }
-  if (open) {
+  if (tab) { UI.tab = tab; UI.moreSub = sub || null; UI.foodSub = tab === 'food' ? sub : null; if (tab === 'train' && sub) UI.trainSub = sub; if (QS.get('shop')) UI.shopH = QS.get('shop'); render(); }   // Тренировки: &sub=coach|own|video
+  if (tab === 'diary') { UI.diarySub = sub || 'days'; if (QS.get('per')) UI.dxPer = QS.get('per'); if (QS.get('chart')) UI.dxChart = QS.get('chart'); render(); }   // Дневник: &sub=days|body|results&per=week|month|all&chart=w|waist|min|push
+  if (open === 'recap') openDayEdit(addDays(today(), -1), { recap: true });                                                       // «Итог вчера»; &open=day:-1 — окно дня
+  else if (/^day:-?\d+$/.test(open || '')) openDayEdit(addDays(today(), +open.split(':')[1]));
+  else if (open) {
     const [k, v] = open.split(':');
     const map = { plan: () => openPlan(), env: () => openEnv(), checkin: () => openCheckin(), test: () => openTest(), help: () => openHelp(v || 'overview'), tech: () => openTech(v || 'pushup', 'p1'), lazy: () => openScenario('lazy'), trk: () => openTrackerAdd(), manual: () => openManualWorkout(),
       own: () => openManualWorkout((S.sessions.find(isOwn) || {}).id), ff: () => openForfeitPick('p1', addDays(today(), -3)), roll: () => rollForfeit(), rcp: () => openRecipe(v || 'omlet'),
+      cook: () => openCookPlan(), swap: () => { const ses = cookSession(); openFoodSwap(ses.ws, ROLES[v] ? v : ses.roles[1]); },   // Еда: &open=cook — план готовки, &open=swap[:роль] — замена блюда ближайшей готовки
       play: () => { startWorkout(v || 'short', whoPids()); if (QS.get('step')) for (let i = +QS.get('step'); i > 0; i--) nextStep(false, true); },
       fin: () => { startWorkout(v || 'short', whoPids()); PL.honor = true; finishWorkout(true); } };
     if (/^onb\d$/.test(k)) openOnboarding(+k.slice(3)); else if (map[k]) map[k]();
@@ -32,15 +36,45 @@ if (DEMO) {
     for (const m of MORE_MENU) tryIt('more ' + m[0], () => { UI.tab = 'more'; UI.moreSub = m[0]; render(); });
     for (const m of FOOD_MENU) tryIt('food ' + m[0], () => { UI.tab = 'food'; UI.foodSub = m[0]; render(); });
     for (const h of ['day', 'week', 'month']) tryIt('shop ' + h, () => { UI.tab = 'food'; UI.foodSub = 'shop'; UI.shopH = h; render(); if (!$('.shoprow') || !shopText(h).includes('Покупки')) throw new Error('empty list'); });
-    for (const w of ['A', 'B']) for (let i = 0; i < 7; i++) tryIt(`menu ${w}${i}`, () => { UI.tab = 'food'; UI.foodSub = 'menu'; UI.foodWk = w; UI.foodDay = i; render(); if ($$('.dish').length < 6) throw new Error('dishes'); });
+    for (const w of FOOD_WKS) for (let i = 0; i < 7; i++) tryIt(`menu ${w}${i}`, () => { UI.tab = 'food'; UI.foodSub = 'menu'; UI.foodWk = w; UI.foodDay = i; render(); if ($$('.dish').length < 6 || $$('.wkrow').length !== 8) throw new Error('dishes'); });
+    tryIt('food sauces', () => { UI.tab = 'food'; UI.foodSub = 'tips'; render(); if ($$('#sauces .sessrow').length < 10 || $$('#sauces .dish').length !== FOOD_SAUCES.own.length) throw new Error('sauces card'); FOOD_SAUCES.own.forEach(id => { if (!RCP_BY[id]) throw new Error('no recipe ' + id); }); });
     tryIt('food data', () => {
       const bad = [];
-      for (const w of ['A', 'B']) MENU[w].forEach((d, i) => dayIds(d).forEach(id => { if (!RCP_BY[id]) bad.push(`${w}${i}:${id}`); }));
+      for (const w of FOOD_WKS) MENU[w].forEach((d, i) => dayIds(d).forEach(id => { if (!RCP_BY[id]) bad.push(`${w}${i}:${id}`); }));
       for (const r of RCP) { if (!RCP_CAT.some(c => c[0] === r.c)) bad.push(r.id + ' cat'); for (const [it] of r.i) if (!FI[it]) bad.push(`${r.id}:${it}`); }
+      for (const w of FOOD_WKS) MENU[w].forEach((d, i) => { const g = [...(d.l || []), ...(d.d || [])].map(rcpGar).filter(Boolean); if (new Set(g).size < g.length) bad.push(`${w}${i} garnish twice: ${g.join('+')}`); if ((d.d || []).filter(id => RCP_BY[id].c === 'sal').length > 1) bad.push(`${w}${i} two salads`); });
+      for (const w of FOOD_WKS) for (const [role, id] of Object.entries(WEEK_PLAN[w])) if (!swapOk(role, id)) bad.push(`${w} ${role}:${id} not in pool`);
+      for (const [p, ids] of Object.entries(SWAP_POOL)) for (const id of ids) if (!RCP_BY[id] || (p === 'soup') !== (RCP_BY[id].c === 's')) bad.push(`pool ${p}:${id}`);
       if (bad.length) throw new Error(bad.join(', '));
-      const unused = RCP.filter(r => !['A', 'B'].some(w => MENU[w].some(d => dayIds(d).includes(r.id))) && !SNACK_GROUPS.some(g => g[2].includes(r.id)) && !['syog', 'smayo', 'ovskov', 'snnuts'].includes(r.id));
+      const unused = RCP.filter(r => !FOOD_WKS.some(w => MENU[w].some(d => dayIds(d).includes(r.id))) && !SNACK_GROUPS.some(g => g[2].includes(r.id)) && !Object.values(SWAP_POOL).some(p => p.includes(r.id)) && !['syog', 'smayo', 'ovskov', 'snnuts', 'olivie', 'skrab'].includes(r.id));   // соусы, гарнир, праздничные салаты — только в рецептах; замены — в SWAP_POOL
       if (unused.length) throw new Error('recipes nowhere: ' + unused.map(r => r.id).join(', '));
-      for (const w of ['A', 'B']) MENU[w].forEach((d, i) => { const k = dayKcal(d); if (k < 1350 || k > 1750) throw new Error(`kcal ${w}${i} ${k}`); });
+      for (const w of FOOD_WKS) MENU[w].forEach((d, i) => { const k = dayKcal(d); if (k < 1350 || k > 1750) throw new Error(`kcal ${w}${i} ${k}`); });
+      if (FOOD_WKS.map(w => foodWeekOf(addDays('2026-01-05', 7 * FOOD_WKS.indexOf(w)))).join('') !== 'ABCD' || foodWeekOf('2026-02-02') !== 'A') throw new Error('week cycle');
+    });
+    tryIt('food cook plans', () => {
+      for (const w of FOOD_WKS) for (const [n, roles] of [[1, ['soup', 'd1']], [2, ['d2', 'l2']]]) {
+        const key = roles.map(r => WEEK_PLAN[w][r]).sort().join('+');
+        if (!COOK_PLANS[key]) throw new Error('no plan ' + key);
+        const pl = cookPlan({ date: '2026-01-04', n, ws: '2026-01-05', roles }); if (pl.steps.length < 4) throw new Error('steps ' + key);
+      }
+      for (const d of [0, 2, 3, 6]) { const ses = cookSession(addDays(weekStart(today()), d)); if ((d < 3 ? ses.n !== 2 : ses.n !== 1) || ses.date < addDays(weekStart(today()), d)) throw new Error('session ' + d); }
+      UI.tab = 'food'; UI.foodSub = null; render(); if (!$('.fcook .dish') || !$('.wk4 .on')) throw new Error('cook card');
+      A.cookPlanOpen(); if (!$('#modal .cookstep')) throw new Error('plan modal'); closeModal(true);
+    });
+    tryIt('food swap', () => {
+      const ses = cookSession(), role = ses.roles[0], ws = ses.ws, was = wkRoles(ws)[role], pool = SWAP_POOL[ROLES[role].pool], to = pool.find(id => id !== was);
+      UI.tab = 'food'; UI.foodSub = null; render();
+      const btn = $(`[data-act="foodSwap"][data-ws="${ws}"][data-role="${role}"]`); if (!btn) throw new Error('no swap button');
+      A.foodSwap({ ...btn.dataset }); if ($$('#modal .swopt').length !== pool.length - 1) throw new Error('options');
+      A.fsPick({ v: to }); A.fsApply();
+      if (wkRoles(ws)[role] !== to || S.household.menuSwap[ws][role] !== to || !syncUnits(S).has(`hh/menuSwap/${ws}/${role}`)) throw new Error('swap week');
+      const d0 = roleDates(ws, role).map(([d, m]) => menuDay(d)[m][0]); if (d0.some(id => id !== to)) throw new Error('batch not swapped: ' + d0.join());
+      if (!cookIds(foodDays('week')).length || shopRows('month').length < 10) throw new Error('shop after swap');
+      A.undo(); if (wkRoles(ws)[role] !== was) throw new Error('undo');
+      const w = foodWeekOf(ws); foodSwapSet(ws, role, to, 'always'); if (S.household.menuSwap[w][role] !== to || wkRoles(addDays(ws, 28))[role] !== to) throw new Error('always');
+      foodSwapSet(ws, role, null); if (wkRoles(ws)[role] !== WEEK_PLAN[w][role] || (S.household.menuSwap[w] || {})[role]) throw new Error('reset');
+      const past = addDays(weekStart(today()), -7); if (roleOpen(past, 'qL')) throw new Error('past is open');
+      S.household.menuSwap = { [ws]: { [role]: 'nope' }, [w]: 5 }; if (wkRoles(ws)[role] !== WEEK_PLAN[w][role]) throw new Error('bad data'); delete S.household.menuSwap; render();
     });
     for (const r of RCP) tryIt('recipe ' + r.id, () => { openRecipe(r.id); if (!$('#modal .rcp-steps li')) throw new Error('no steps'); });
     tryIt('recipe two', () => { openRecipe('borsch'); A.rcpTwo({ id: 'borsch', v: '1' }); if (!/на двоих/.test($('#modal [aria-pressed="true"]').textContent)) throw new Error('two'); A.rcpTwo({ id: 'borsch', v: '0' }); });
@@ -57,13 +91,17 @@ if (DEMO) {
       A.shopXDel({ id: x.id }); if (S.household.shopX.some(e => e.id === x.id)) throw new Error('shopX del');
       A.shopReset({ v: 'week' }); A.shopNext({ v: '1' }); A.shopNext({ v: '0' });
     });
-    tryIt('food rules today', () => {
-      UI.tab = 'food'; UI.foodSub = null; UI.foodPid = 'p2'; render(); const id = foodRules()[0].id, was = !!(dayRec('p2', today()).food || {})[id];
-      const el = $(`[data-change="ffood"][data-pid="p2"][data-id="${id}"]`); el.checked = !was; C.ffood({ ...el.dataset }, el);
-      if (!!(dayRec('p2', today()).food || {})[id] === was) throw new Error('ffood'); el.checked = was; C.ffood({ ...el.dataset }, el); UI.foodPid = null;
+    tryIt('food mark', () => {
+      UI.tab = 'food'; UI.foodSub = null; render(); if (!$('[data-act="foodMark"]')) throw new Error('no link');
+      A.foodMark(); if (typeof openDayEdit === 'function' ? !$('#modal') : UI.tab !== 'diary') throw new Error('not opened'); closeModal(true); UI.tab = 'food'; render();
     });
-    for (const c of ['week', 'month', 'all']) tryIt('cmp ' + c, () => { UI.tab = 'progress'; UI.cmp = c; render(); });
-    for (const m of METRICS) tryIt('metric ' + m.id, () => { UI.tab = 'progress'; UI.metric = m.id; render(); });
+    for (const [k] of TRAIN_SUBS) tryIt('train ' + k, () => { UI.tab = 'train'; UI.trainSub = k; render(); if (!$('#view .tseg [aria-pressed="true"]')) throw new Error('seg'); });
+    tryIt('old tabs', () => {
+      for (const [old, tab, key, v] of [['progress', 'diary', 'diarySub', 'results'], ['program', 'train', 'trainSub', 'coach'], ['links', 'train', 'trainSub', 'video']]) {
+        UI.tab = old; render(); if (UI.tab !== tab || UI[key] !== v) throw new Error(`${old} → ${UI.tab}/${UI[key]}`);
+      }
+      if (!$('#tabbar [data-tab="train"]') || $$('#tabbar .tab').length !== 5) throw new Error('tabbar');
+    });
     for (const k of Object.keys(HELP)) tryIt('help ' + k, () => openHelp(k));
     for (let i = 0; i < ONB_STEPS; i++) tryIt('onb ' + i, () => openOnboarding(i));
     for (const s of SCENARIOS) tryIt('scenario ' + s.id, () => openScenario(s.id));
@@ -72,7 +110,7 @@ if (DEMO) {
     tryIt('trk', () => openTrackerAdd()); tryIt('manual', () => openManualWorkout());
     tryIt('measureEdit', () => openMeasureEdit(S.measures[0].id)); tryIt('testEdit', () => openTestEdit(S.tests[0].id));
     tryIt('addTracker', () => { addTracker({ name: 'Вода', icon: '💧', type: 'num', unit: 'л', goal: 1.5 }); UI.tab = 'diary'; render(); });
-    tryIt('diary back', () => { A.diaryDay({ v: -3 }); });
+    tryIt('day window arrows', () => { openDayEdit(today()); A.dxDay({ v: -1 }); if (!$('#dx-body')) throw new Error('day'); closeModal(true); });
     tryIt('manual record', () => { recordSessions({ kind: 'short', pids: ['p1'], date: addDays(today(), -1), dur: 700, manual: true }); render(); });
     tryIt('program open', () => { UI.tab = 'program'; UI.open['p1-pushup-A0'] = true; UI.preview = { 'p1-pushup-A0': 3 }; render(); });
     tryIt('forfeit pick', () => openForfeitPick('p1', addDays(today(), -3)));
@@ -188,20 +226,27 @@ if (DEMO) {
     tryIt('undo after sync', () => { const n = S.measures.length, m = S.measures[0]; A.delMeasure({ id: m.id }); SYNC.gen = (SYNC.gen || 0) + 1; A.undo(); if (S.measures.length !== n - 1) throw new Error('undo over foreign changes'); });
     tryIt('today layout', () => {
       UI.tab = 'today'; UI.who = 'both'; render();
-      if (!$('.hero [data-act="ownToday"].accent') || !$('.hero .quickex [data-n="Отжимания"]') || $('[data-act="start"][data-kind="neck"]') || !$('.hero .trainer [data-act="start"]')) throw new Error('hero');
+      if (!$('.hero [data-act="ownToday"].accent') || !$(`.hero [data-act="dayOpen"][data-d="${today()}"]`) || $('[data-act="start"][data-kind="neck"]')) throw new Error('hero');
       if (!$('[data-change="todayNum"][data-k="steps"]') || !$('[data-change="todayNum"][data-k="stepper"]')) throw new Error('steps card');
+      if (!$$('#cal button.c').length || !$('#cal .calfoot')) throw new Error('calendar');
+      UI.tab = 'train'; UI.trainSub = 'coach'; render(); if (!$('.hero.trainer [data-act="start"]')) throw new Error('trainer');
+      UI.tab = 'today'; render();
     });
     tryIt('quick log', () => {
-      A.quickLog({ n: 'Отжимания', u: 'раз', who: 'p1' }); const r = $$('#mw-items .mwrow').find(x => $('.mw-n', x).value === 'Отжимания');
+      openManualWorkout(null, 'p1', today(), { keepDate: true, keepWho: true }); A.mwQuick({ n: 'Отжимания', u: 'раз' }); const r = $$('#mw-items .mwrow').find(x => $('.mw-n', x).value === 'Отжимания');
       if (!r) throw new Error('row'); $('.mw-v', r).value = '25'; $('#mw-min').value = '5'; A.manualSave();
       const x = S.sessions.filter(isOwn).pop(); if (!x || x.pid !== 'p1' || !x.items.some(i => i.n === 'Отжимания' && i.v === 25) || x.kind !== 'min') throw new Error('saved ' + JSON.stringify(x && x.items));
     });
     tryIt('today steps', () => { const el = { value: '8123' }; C.todayNum({ pid: 'p2', k: 'steps' }, el); if (dayRec('p2', today()).steps !== 8123) throw new Error('steps'); });
-    tryIt('week history', () => {
-      UI.tab = 'today'; UI.wkOff = 0; UI.wkDay = null; render(); if (!$$('#week .sline').length) throw new Error('no records in week');
-      A.wkNav({ v: -1 }); if (UI.wkOff !== -1 || !$$('#week .sline').length) throw new Error('prev week');
-      const d = addDays(weekStart(today()), -7); A.wkDay({ v: d }); if ($$('#week .wkday').length !== 1) throw new Error('day filter');
-      A.wkDay({ v: '' }); A.wkNav({ v: 1 }); if (UI.wkOff !== 0) throw new Error('back');
+    tryIt('calendar', () => {
+      UI.tab = 'today'; UI.calM = null; render();
+      const t = today(), c = $(`#cal [data-act="dayOpen"][data-d="${t}"]`); if (!c || !c.classList.contains('today')) throw new Error('today cell');
+      if (!$$('#cal .cd').length) throw new Error('no dots');
+      const prev = $('#cal [data-act="calNav"]:not([disabled])');
+      if (prev) { A.calNav({ v: prev.dataset.v }); if (UI.calM !== prev.dataset.v || !$$('#cal button.c').length || $(`#cal [data-d="${t}"]`)) throw new Error('prev month'); UI.calM = null; render(); }
+      $(`#cal [data-d="${t}"]`).click(); if (!$('#modal #dx-body')) throw new Error('day window'); closeModal(true);
+      $('#cal .calfoot').click(); if (!$('#wk-info .pcard') || !$('#wk-info [data-act="openPlan"]')) throw new Error('week info');
+      const st = dayRec('p1', t).stepper || 0; A.chStep({ pid: 'p1', v: 10 }); if ((dayRec('p1', t).stepper || 0) !== st + 10 || !$('#wk-info')) throw new Error('week info chStep'); A.undo(); closeModal(true);
     });
     tryIt('session move', () => {
       const s = S.sessions.filter(x => !isOwn(x) && RANK[x.kind] && x.date > addDays(today(), -10) && x.date < today()).pop(), mate = sessMate(s), d0 = s.date, to = addDays(d0, -1);
@@ -233,7 +278,8 @@ if (DEMO) {
     tryIt('skip reason', () => {
       const y = addDays(today(), -1);
       S.sessions = S.sessions.filter(s => !(s.pid === 'p1' && s.date === y)); S.days.p1[y] = {}; memo = null; UI.tab = 'today'; render();
-      if (!$('.ycard [data-act="skipWhy"]') || !$('.ycard [data-act="logDay"]')) throw new Error('card');
+      if (!$('.recap[data-act="recapOpen"]')) throw new Error('recap card');
+      if (!PIDS.every(id => dayStatus(id, today()) === 'done' || dayRec(id, today()).skip) && !$('.hero [data-act="skipWhy"]')) throw new Error('hero skip');
       A.skipWhy({ d: y, who: 'p1' }); A.skipPick({ v: 'tired' }, $('#sk-r button')); $('#sk-t').value = 'ребёнок не спал'; A.skipSave();
       if ((dayRec('p1', y).skip || {}).r !== 'tired' || !/не спал/.test(aiReport())) throw new Error('tired');
       A.skipWhy({ d: y, who: 'p1' }); A.skipPick({ v: 'sick' }, $('#sk-r button')); A.skipSave();
@@ -244,37 +290,69 @@ if (DEMO) {
     tryIt('skip past day', () => {
       const d = addDays(today(), -3);
       S.sessions = S.sessions.filter(s => !(s.pid === 'p2' && s.date === d)); S.days.p2[d] = {}; memo = null;
-      UI.tab = 'diary'; UI.logPid = 'p2'; DIARY = d; render();
-      const b = $('.skipbtn'); if (!b || b.dataset.d !== d) throw new Error('no diary skip button');
+      UI.tab = 'diary'; UI.diarySub = 'days'; DIARY = null; render();
+      const card = $(`.dx-day[data-d="${d}"]`); if (!card) throw new Error('no day card'); card.click();
+      const b = $(`#modal [data-act="dxNo"][data-pid="p2"]`); if (!b) throw new Error('no «Нет» in day window');
       b.click(); if ($('#sk-date').value !== d || !$('#sk-dsel button[aria-pressed="true"][data-v="other"]')) throw new Error('date in modal');
       A.skipPick({ v: 'away' }, $$('#sk-r button')[4]); A.skipSave();
       if ((dayRec('p2', d).skip || {}).r !== 'away' || (dayRec('p1', d).skip || {}).r === 'away') throw new Error('not saved / wrong person');
-      render(); if (!$('.skipline') || !/Гости/.test($('.skipline').textContent)) throw new Error('diary line');
+      if (!$('#modal #dx-body') || !/Гости/.test($('#dx-tr-p2').textContent)) throw new Error('back to day window with reason');
+      closeModal(true); render(); if (!/Гости/.test($(`.dx-day[data-d="${d}"]`).textContent)) throw new Error('reason in day card');
       A.skipWhy({ d, who: 'p2' }); A.skDate({ v: 'yday' }, $$('#sk-dsel button')[1]); if (SKIP.date !== addDays(today(), -1) || $('#sk-who').dataset.value !== 'p2') throw new Error('reopen yday');
       closeModal(true);
       A.skipWhy({ d, who: 'p2' }); if (!$('[data-act="skipClear"]')) throw new Error('no clear'); A.skipClear(); if (dayRec('p2', d).skip) throw new Error('not cleared');
-      A.skipWhy({ d: today(), who: 'p1' }); if (SKIP.date !== today()) throw new Error('today'); closeModal(true);
-      UI.tab = 'today'; render(); if (!$('.scen-skip')) throw new Error('home link');
+      A.skipWhy({ d: today(), who: 'p1' }); if (SKIP.date !== today()) throw new Error('today');
+      if (!dayRec('p1', today()).skip && (!$('#modal .skscen [data-act="scenario"]') || !$('#modal [data-act="skMin"]'))) throw new Error('«ещё не поздно» in skip window'); closeModal(true);
+      UI.tab = 'today'; render();
       DIARY = null;
+    });
+    tryIt('mw tiles', () => {
+      openManualWorkout(null, 'p1', today(), { noDraft: true });
+      if (!$('#mw-tiles [data-n="Активная игра"]') || $('#mw-form').classList.contains('has-items') || !$('#mw-whobox').hidden) throw new Error('tiles');
+      A.mwPill({ v: 'who' }); if ($('#mw-whobox').hidden || !$('#mw-datebox').hidden) throw new Error('pill who');
+      A.mwPill({ v: 'date' }); if (!$('#mw-whobox').hidden || $('#mw-datebox').hidden) throw new Error('pill date');
+      A.mwDate({ v: 'yday' }, $$('#mw-dsel button')[1]); if (!$('#mw-datebox').hidden || !/Вчера/.test($('#mw-datep').textContent)) throw new Error('pill label');
+      A.mwTile({ n: 'Активная игра' }); const r = $('#mw-items .mwrow');
+      if (!r || $('.mw-v', r).value !== '15' || !$('#mw-form').classList.contains('has-items') || !/Короткая/.test($('#mw-cr').textContent)) throw new Error('tile row ' + ($('#mw-cr') || {}).textContent);
+      A.mwStep({ v: 1 }, $('[data-act="mwStep"][data-v="1"]', r)); if ($('.mw-v', r).value !== '20') throw new Error('step +');
+      A.mwStep({ v: -1 }, $('[data-act="mwStep"][data-v="-1"]', r)); A.mwStep({ v: -1 }, $('[data-act="mwStep"][data-v="-1"]', r)); if ($('.mw-v', r).value !== '10') throw new Error('step −');
+      if (!$('#mw-add [data-n="Активная игра"]').hidden || $('#mw-add [data-n="Пресс"]').hidden) throw new Error('add chips');
+      A.mwDelRow({}, $('[data-act="mwDelRow"]', r)); if ($('#mw-form').classList.contains('has-items')) throw new Error('back to tiles');
+      mwDraftClear(); closeModal(true);
+    });
+    tryIt('go recap', () => { QS.set('go', 'recap'); handleGo(); if (!$('#modal #dx-body') || !DX || !DX.opts.recap) throw new Error('recap window'); closeModal(true); });
+    tryIt('rem recap', () => {
+      UI.tab = 'more'; UI.moreSub = 'rem'; render();
+      let el = $('[data-change="remRecap"]'); if (!el || !el.checked || !$('[data-path="reminders.recap"]')) throw new Error('toggle');
+      el.checked = false; C.remRecap({}, el); if (S.household.reminders.recap !== 'off' || $('[data-path="reminders.recap"]')) throw new Error('off');
+      el = $('[data-change="remRecap"]'); el.checked = true; C.remRecap({}, el); if (S.household.reminders.recap !== '09:00') throw new Error('on');
+      UI.moreSub = null;
+    });
+    tryIt('train own', () => {
+      UI.tab = 'train'; UI.trainSub = 'own'; render(); if (!$('[data-act="tplNew"]')) throw new Error('new btn');
+      A.tplNew(); if (!$('#mw-keep') || !$('#mw-keep').checked) throw new Error('keep on'); mwDraftClear(); closeModal(true);
     });
     tryIt('templates', () => {
       UI.tab = 'today'; UI.who = 'p1'; S.household.ownTpl = []; render();
-      if ($('.hero [data-act="tplLog"]')) throw new Error('tpl row without templates');
-      openManualWorkout(null, 'p1', today()); A.mwQuick({ n: 'Степпер', u: 'мин' }); $('.mw-v').value = '15'; A.mwQuick({ n: 'Пресс', u: 'раз' }); $$('#mw-items .mw-v')[1].value = '20'; $('#mw-min').value = '18';
+      openManualWorkout(null, 'p1', today()); if ($('#mw-tplbox [data-act="mwTpl"]')) throw new Error('tpl row without templates');
+      A.mwQuick({ n: 'Степпер', u: 'мин' }); $('.mw-v').value = '15'; A.mwQuick({ n: 'Пресс', u: 'раз' }); $$('#mw-items .mw-v')[1].value = '20'; $('#mw-min').value = '18';
       if ($('#mw-name').value) throw new Error('auto name kept: ' + $('#mw-name').value);
-      $('#mw-keep').checked = true; A.manualSave();
+      A.manualSave(); const sv = $('.toast [data-act="tplFromLast"]'); if (!sv) throw new Error('no «save as mine» in toast');
+      A.tplFromLast({}, sv);
       const t = ownTplList()[0]; if (!t || t.items.length !== 2 || t.min !== 18 || t.name !== 'Степпер + Пресс') throw new Error('tpl save ' + JSON.stringify(t));
-      if (S.sessions.filter(isOwn).pop().custom !== t.name) throw new Error('record name');
-      render(); const b = $('.hero [data-act="tplLog"]'); if (!b) throw new Error('no tpl on today');
+      openManualWorkout(null, 'p1', today()); const b = $(`#mw-tplbox [data-act="mwTpl"][data-id="${t.id}"]`); if (!b) throw new Error('no tpl in «Повторить»');
       b.click();
-      if ($$('#mw-items .mwrow').length !== 2 || $('#mw-min').value !== '18' || $('#mw-name').value !== t.name || !$('#mw-tplbox .chip.on')) throw new Error('prefill');
+      if ($$('#mw-items .mwrow').length !== 2 || $('#mw-min').value !== '18' || $('#mw-name').value !== t.name || !$('#mw-tplbox .tplline')) throw new Error('prefill');
       if (!/Обновить/.test($('#mw-keepbox').textContent)) throw new Error('keep label');
       $$('#mw-items .mw-v')[1].value = '30'; $('#mw-keep').checked = true; const n = ownTplList().length; A.manualSave();
       if (ownTplList().length !== n || ownTplList()[0].items[1].v !== 30) throw new Error('tpl update');
+      openManualWorkout(null, 'p1', today()); A.mwQuick({ n: 'Планка', u: 'сек' }); $('#mw-keep').checked = true; A.manualSave();
+      if (ownTplList().length !== n + 1 || $('.toast [data-act="tplFromLast"]')) throw new Error('keep toggle');
       if (!aiReport().includes('Мои тренировки')) throw new Error('report');
       openManualWorkout(null, 'p1', today()); A.mwTpl({ id: t.id }); A.tplDel({ id: t.id });
-      if (ownTplList().length !== n - 1 || $('#mw-tplbox .chip')) throw new Error('tpl delete');
+      if (ownTplList().length !== n || $(`#mw-tplbox [data-id="${t.id}"]`)) throw new Error('tpl delete');
       A.undo(); if (!ownTplList().some(x => x.id === t.id)) throw new Error('tpl undo');
+      mwDraftClear(); closeModal(true);
     });
     tryIt('draft', () => {
       UI.tab = 'today'; UI.who = 'p2'; render();
@@ -315,11 +393,55 @@ if (DEMO) {
     tryIt('honor stop', () => { startWorkout('min', ['p1']); A.plStop(); if (!$('#modal [data-act="plHonor"]')) throw new Error('no honor'); A.plHonor(); if (PL.credited !== 'min') throw new Error('credited ' + PL.credited); const b = document.querySelector('[data-act="finishSave"]'); if (b) b.click(); });
     tryIt('import records only', () => { const before = S.profiles[0].name; const n = mergeIn({ state: { profiles: [{ id: 'p1', name: 'Чужое', updated: Date.now() + 1e6 }], tests: [{ id: 'tx1', date: '2026-11-28', ts: 1, pid: 'p1', pushups: 9 }] } }, { recordsOnly: true }); if (n < 1 || S.profiles[0].name !== before || !S.tests.some(t => t.id === 'tx1')) throw new Error('recordsOnly'); });
     tryIt('food week', () => {
-      UI.tab = 'diary'; UI.logPid = 'p1'; DIARY = null; FOOD_EDIT = false; render();
-      const ta = $('#fweek textarea'); if (!ta) throw new Error('no field'); ta.value = 'в основном дома, 2 вечера чипсы, в субботу пицца'; C.foodWeek({ ws: ta.dataset.ws }, ta);
+      UI.tab = 'diary'; UI.diarySub = 'days'; DIARY = null; FOOD_EDIT = false; render();
+      const ta = $('#fweek textarea'); if (!ta || ta.dataset.pid !== 'p1') throw new Error('no field'); ta.value = 'в основном дома, 2 вечера чипсы, в субботу пицца'; C.dxFoodWeek({ ...ta.dataset }, ta);
       if (!(S.foodWeek[weekStart(today())] || {}).p1 || !aiReport().includes('2 вечера чипсы')) throw new Error('food week not saved/reported');
-      A.foodWeekGo({ ws: addDays(weekStart(today()), -7) }); if (diaryDate() !== addDays(weekStart(today()), -1)) throw new Error('foodWeekGo date');
+      UI.diarySub = 'results'; A.foodWeekGo({ ws: addDays(weekStart(today()), -7) }); if (diaryDate() !== addDays(weekStart(today()), -1) || UI.diarySub !== 'days') throw new Error('foodWeekGo date');
+      if ($('#fweek textarea').dataset.ws !== addDays(weekStart(today()), -7)) throw new Error('foodWeekGo week');
       DIARY = null;
+    });
+    /* Дневник: три раздела, окно дня за сегодня и вчера (оба рядом), «Итог вчера» */
+    for (const s of ['days', 'body', 'results']) tryIt('diary ' + s, () => {
+      UI.tab = 'diary'; UI.diarySub = s; render();
+      if (s === 'days' && ($$('.dx-day').length < 3 || !$('.dx-day .dx-dg') || !$('#fweek') || !$('#dx-rules'))) throw new Error('days');
+      if (s === 'body' && ($$('.dx-w [data-k="weight"]').length !== 2 || !$('[data-act="openCheckin"]') || !$('[data-act="openTest"]') || !$('.dx-ctbl'))) throw new Error('body');
+      if (s === 'results' && (!$('.dx-ctbl .win') || !$('#view .chart svg path'))) throw new Error('results');
+    });
+    for (const [p] of DX_PER) for (const [c] of DX_CHARTS) tryIt(`diary results ${p} ${c}`, () => { UI.tab = 'diary'; UI.diarySub = 'results'; A.dxPer({ v: p }); A.dxChart({ v: c }); if (!$('.dx-chart .chart, .dx-chart .dx-nochart')) throw new Error('chart'); });
+    tryIt('diary more', () => { UI.tab = 'diary'; UI.diarySub = 'days'; UI.dxN = null; render(); const n = $$('.dx-day').length; A.dxMore(); if ($$('.dx-day').length <= n) throw new Error('more'); UI.dxN = null; });
+    tryIt('day edit today', () => {
+      const t = today(), id = foodRules()[0].id; UI.tab = 'diary'; UI.diarySub = 'days'; render(); A.dxOpen({ d: t });
+      if ($$('#modal [data-change="dxNum"][data-k="weight"]').length !== 2 || $$('#modal [data-change="dxFood"]').length !== foodRules().length * 2) throw new Error('fields');
+      const el = $(`#modal [data-change="dxFood"][data-pid="p2"][data-id="${id}"]`), was = !!(dayRec('p2', t).food || {})[id];
+      el.checked = !was; C.dxFood({ ...el.dataset }, el); if (!!(dayRec('p2', t).food || {})[id] === was) throw new Error('food toggle');
+      A.dxFoodAll({ pid: 'p1' }); const all = foodCount('p1', t) === foodRules().length; A.dxFoodAll({ pid: 'p1' }); if (all === (foodCount('p1', t) === foodRules().length)) throw new Error('food all');
+      const st = $('#modal [data-change="dxNum"][data-pid="p2"][data-k="steps"]'); st.value = '7 321'; C.dxNum({ ...st.dataset }, st); if (dayRec('p2', t).steps !== 7321) throw new Error('steps');
+      const w = $('#modal [data-change="dxNum"][data-pid="p1"][data-k="weight"]'), w0 = dayRec('p1', t).weight; w.value = '9'; C.dxNum({ ...w.dataset }, w); if (dayRec('p1', t).weight !== w0) throw new Error('bad weight saved');
+      if (!$('#modal [data-act="dxDay"][data-v="1"]').disabled) throw new Error('next day after today');
+      A.dxDay({ v: -1 }); if (DX.date !== addDays(t, -1)) throw new Error('prev day');
+    });
+    tryIt('day edit yesterday', () => {
+      const y = addDays(today(), -1);
+      S.sessions = S.sessions.filter(s => !(s.pid === 'p1' && s.date === y)); S.days.p1[y] = {}; memo = null;
+      openDayEdit(y); if (!$('#dx-tr-p1 [data-act="dxWas"]') || !$('#dx-tr-p1 [data-act="dxNo"]')) throw new Error('Была / Нет');
+      A.dxNo({ pid: 'p1' }); if (!$('#sk-r') || SKIP.date !== y || $('#sk-who').dataset.value !== 'p1') throw new Error('skip window');
+      A.skipPick({ v: 'tired' }, $('#sk-r button')); A.skipSave(); if (!$('#dx-body') || !/Не было сил/.test($('#dx-tr-p1').textContent)) throw new Error('back with reason');
+      A.dxWas({ pid: 'p1' }); if (!$('#modal') || $('#dx-body') || (($('#mw-date') || {}).value || y) !== y) throw new Error('record window');
+      mwDraftClear(); closeModal(); if (!$('#dx-body') || DX.date !== y) throw new Error('back after close');
+      const pz = $('#modal [data-change="dxPause"][data-pid="p2"]'); pz.checked = true; C.dxPause({ ...pz.dataset }, pz); if (!dayRec('p2', y).pause || (!dxSess('p2', y).length && !/больничный/.test($('#dx-tr-p2').textContent))) throw new Error('pause');
+      pz.checked = false; C.dxPause({ ...pz.dataset }, pz); if (dayRec('p2', y).pause) throw new Error('pause off');
+      const nt = $('#modal [data-change="dxNote"][data-pid="p2"][data-k="note"]'); nt.value = 'спали плохо'; C.dxNote({ ...nt.dataset }, nt); if (dayRec('p2', y).note !== 'спали плохо') throw new Error('note');
+    });
+    tryIt('recap', () => {
+      const y = addDays(today(), -1), on = S.onboarded; S.onboarded = true;
+      for (const pid of PIDS) setDay(pid, y, { rc: null, steps: null }); memo = null;
+      if (!recapPending(y).p1.includes('steps') || !recapCard().includes('recapOpen')) throw new Error('card not shown');
+      UI.tab = 'diary'; render(); $('#view').insertAdjacentHTML('afterbegin', recapCard()); $('.recap').click();
+      if (!$('#modal .dx-date') || !/Итог вчера/.test($('#modal h2').textContent) || $$(`#modal [data-k="weight"][data-d="${today()}"]`).length !== 2) throw new Error('recap window');
+      if ($('#modal [data-change="dxPause"]')) throw new Error('recap too long');
+      A.dxDone(); if (!dayRec('p1', y).rc || !dayRec('p2', y).rc || recapCard() !== '' || $('#modal')) throw new Error('Готово');
+      if (PIDS.some(pid => recapPending(y)[pid].length)) throw new Error('pending after Готово');
+      S.onboarded = on;
     });
     tryIt('links', () => {
       const keep = S.household.links; S.household.links = null;
@@ -349,6 +471,8 @@ if (DEMO) {
     for (const m of FOOD_MENU) { UI.tab = 'food'; UI.foodSub = m[0]; render(); scan('food/' + m[0]); }
     for (const h of ['day', 'month']) { UI.tab = 'food'; UI.foodSub = 'shop'; UI.shopH = h; render(); scan('food/shop/' + h); }
     UI.shopH = 'week'; UI.foodSub = null;
+    for (const s of ['days', 'body', 'results']) { UI.tab = 'diary'; UI.diarySub = s; UI.dxMhOpen = UI.dxThOpen = UI.dxOwnOpen = true; FOOD_EDIT = s === 'days'; render(); scan('diary/' + s); }
+    UI.dxMhOpen = UI.dxThOpen = UI.dxOwnOpen = false; FOOD_EDIT = false; UI.diarySub = 'days';
     for (const tw of [366, 336]) {           // панель на телефоне шириной 390 и 360: все вкладки (TABS) влезают, ни одна не уже 40 px
       $('#tabbar').style.maxWidth = tw + 'px';
       const bar = $('#tabbar .tabbar-inner'), br = bar.getBoundingClientRect();
@@ -359,6 +483,7 @@ if (DEMO) {
     $('#tabbar').style.maxWidth = '';
     for (const id of ['borsch', 'olivie', 'treat']) { openRecipe(id); const m = $('#modal'); if (m) { m.style.right = 'auto'; m.style.width = '390px'; } scan('modal rcp ' + id, '#modal *'); closeModal(true); }
     for (const [nm, f] of [['manual', () => openManualWorkout()], ['own', () => openManualWorkout(S.sessions.find(isOwn).id)], ['ff', () => openForfeitPick('p1', today())], ['onb4', () => openOnboarding(4)], ['sess', () => openSessionNote(S.sessions.find(x => !isOwn(x) && RANK[x.kind]))], ['ownedit', () => openManualWorkout(S.sessions.find(isOwn).id)], ['skip', () => openSkipWhy(addDays(today(), -1), 'both')], ['skipother', () => openSkipWhy(addDays(today(), -10), 'p1')], ['acctpass', () => A.acctPass()], ['link', () => openLinkEdit(linksList()[0].id)]]) { f(); const m = $('#modal'); if (m) { m.style.right = 'auto'; m.style.width = '390px'; } scan('modal ' + nm, '#modal *'); closeModal(true); }
+    for (const [nm, f] of [['day', () => openDayEdit(today())], ['dayy', () => { openDayEdit(addDays(today(), -1)); const dm = $('#dx-more'); if (dm) dm.open = true; }], ['dayold', () => openDayEdit(addDays(today(), -12))], ['recap', () => openDayEdit(addDays(today(), -1), { recap: true })]]) { f(); const m = $('#modal'); if (m) { m.style.right = 'auto'; m.style.width = '390px'; } scan('modal ' + nm, '#modal *'); closeModal(true); }
     const pre = document.createElement('pre'); pre.id = 'selftest';
     pre.textContent = JSON.stringify({ errors: errs, ok: log.length, overflow: over.slice(0, 40), overflowTotal: over.length, docW: document.documentElement.scrollWidth, winW: innerWidth }, null, 1);
     document.body.appendChild(pre);

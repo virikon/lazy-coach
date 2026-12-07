@@ -33,10 +33,6 @@ function openLesson(id) {
     ${L.act || L.act2 ? `<div class="btn-row">${btn(L.act)}${btn(L.act2)}</div>` : ''}
     <button class="btn big block accent" data-act="lessonDone" data-id="${L.id}" style="margin-top:12px">${ico('check')} ${lessonDone(L) ? 'Уже пройдено' : 'Прочитали, задание сделали'}</button>`);
 }
-function lessonCardHtml() {
-  const L = S.onboarded && lessonOfDay(); if (!L) return '';
-  return `<div class="card lesson-card" data-act="openLesson" data-id="${L.id}" role="button" tabindex="0"><div class="countdown"><span class="e">${hic('bookopen')}</span><div style="flex:1;min-width:0"><div class="tiny">Урок дня · 1 минута · день ${courseDay()}</div><b>${esc(L.title)}</b></div><span class="tiny rd">читать ${ico('chevr')}</span></div></div>`;
-}
 
 /* ---------------------------- достижения и звания ---------------------------- */
 function rankLine(pid) {
@@ -65,7 +61,7 @@ function notifyAchievements() {
   if (!fresh.length) return;
   save();
   fresh.slice(0, 3).forEach((f, i) => setTimeout(() => toast(`🏅 ${f.a.icon} ${f.a.title}${f.pid ? ' — ' + prof(f.pid).name : ''}`, 4000), 400 + i * 900));
-  if (fresh.length > 3) setTimeout(() => toast(`…и ещё ${fresh.length - 3}. Все — во вкладке «Прогресс», внизу`, 4000), 400 + 3 * 900);
+  if (fresh.length > 3) setTimeout(() => toast(`…и ещё ${fresh.length - 3}. Все — в «Ещё → Награды»`, 4000), 400 + 3 * 900);
   if (!PL.on) setTimeout(confetti, 300);
 }
 
@@ -159,17 +155,6 @@ function planIcs(ws) {
   });
   return buildICS(ev, 'Ленивый тренер — план недели');
 }
-function planLineHtml() {
-  const t = today(), p = planForDate(t), has = weekPlan(weekStart(t));
-  if (p) return `<div class="planline">${ico('calendar')}<span>По плану сегодня: <b>${KINDS[p.kind].name}</b>${p.time ? ` в ${esc(p.time)}` : ''}</span></div>`;
-  if (has) return `<div class="planline">${ico('calendar')}<span>По плану сегодня отдых. Хочется — Минимум не помешает.</span></div>`;
-  return `<button class="linkbtn" data-act="openPlan">${ico('calendar')} Спланировать неделю (3 минуты)</button>`;
-}
-function challengeLineHtml() {
-  const cs = challengeState(weekStart(today())), c = cs.c;
-  const prog = c.scope === 'team' ? `${Math.min(cs.team, c.target)}/${c.target}` : PIDS.map(id => `${esc(prof(id).name)} ${Math.min(cs.per[id], c.target)}/${c.target}`).join(' · ');
-  return `<div class="tiny" style="margin-top:6px">${emoIco(c.icon, 'in', 'target')} Челлендж недели: ${esc(c.title)} — ${prog} ${cs.done ? `${ico('check', 'in')} +3` : ''} · <button class="linkbtn" data-act="openPlan">план недели</button></div>`;
-}
 function applyPlanDefault() {
   const t = today(), p = planForDate(t);
   if (UI.levelDay === t) return;
@@ -187,18 +172,19 @@ function handleGo() {
   if (go === 'plan') return openPlan();
   if (go === 'checkin') return openCheckin();
   if (go === 'test') return openTest();
+  if (go === 'recap') return openDayEdit(addDays(today(), -1), { recap: true });   // утреннее напоминание «Итог вчера»
   if (['min', 'short', 'full', 'neck'].includes(go)) {
     const pids = whoPids();
     openModal(`${mHead(`${hic('dumbbell')}Готовы?`)}<p class="big-quote">${esc(coachLine())}</p>
       <button class="btn big accent block" data-act="start" data-kind="${go}">${ico('play')} ${KINDS[go].name}${pids.length > 1 ? ' вдвоём' : ''} · ~${fmtMin(planDuration(go, pids))}</button>
-      <p class="tiny">Кто тренируется: ${pids.map(id => esc(prof(id).name)).join(' и ')}. Поменять — на главном экране.</p>`);
+      <p class="tiny">Кто тренируется: ${pids.map(id => esc(prof(id).name)).join(' и ')}. Поменять — во вкладке «Тренировки».</p>`);
   }
 }
 
 /* ============================ действия ============================ */
 Object.assign(A, {
   pathTab: d => { UI.pathTab = d.v; saveUI(); render(); },
-  pathRef: () => { UI.tab = 'guide'; UI.pathTab = 'ref'; saveUI(); render(); window.scrollTo(0, 0); },
+  pathRef: () => { UI.tab = 'more'; UI.moreSub = 'ref'; saveUI(); render(); window.scrollTo(0, 0); },
   openLesson: d => openLesson(d.id),
   lessonAct: d => { closeModal(true); const f = A[d.a]; if (f) f({ ...d, act: d.a }); },
   lessonDone: d => {

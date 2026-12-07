@@ -13,7 +13,7 @@ const HELP = {
     <div class="ifthen"><b>3. Никогда два дня подряд</b>Пропустил(а) два дня подряд — выполняешь фант для партнёра. Партнёр выбирает его из вашего списка или наугад, например «${esc(forfeitList()[0])}». Вернулся после настоящего пропуска (джокеры кончились) — +1 очко.</div>
     <div class="ifthen"><b>4. Очки → награды</b>За тренировки, еду, шаги и челленджи. Норма недели — ${prof('p1').weeklyGoal} очков. Накопленное меняется на награды: «Ещё → Награды и копилка».</div>
     <div class="ifthen"><b>5. Планёрка раз в неделю</b>Кнопка под полоской недели на главной: итоги, план «что и когда», челлендж.</div>
-    <p class="small muted">Где что: «Сегодня» — начать тренировку. «Дневник» — вес, еда, шаги, свои отметки. «Прогресс» — результаты и сравнение. «Программа» — упражнения и уровни. «Ещё» — настройки, курс, награды.</p>` }),
+    <p class="small muted">Где что: «Сегодня» — записать тренировку или пропуск, календарь. «Еда» — меню, рецепты, покупки. «Дневник» — дни, вес и замеры, итоги. «Тренировки» — с тренером под таймер, свои, видео. «Ещё» — настройки, курс, награды.</p>` }),
   jokers: () => ({ t: '🃏 Что такое джокер', h: `
     <p><b>Джокер — пропуск без штрафа.</b> У каждого ${S.household.jokersPerWeek} ${plural(S.household.jokersPerWeek, 'джокер', 'джокера', 'джокеров')} на неделю (пн–вс).</p>
     <p><b>Нажимать ничего не надо.</b> Во вторник не успели — утром джокер спишется сам, и цепочка не порвётся. В понедельник джокеров снова ${S.household.jokersPerWeek}.</p>
@@ -33,7 +33,10 @@ const HELP = {
     <tr><td>Возвращение после настоящего пропуска (не после джокера)</td><td>+1</td></tr><tr><td>Тренировка вдвоём</td><td>+1</td></tr><tr><td>День с едой ${foodGoal()} из ${foodRules().length} (Дневник)</td><td>+1</td></tr><tr><td>Шаги от ${S.household.stepsGoal.toLocaleString('ru-RU')}</td><td>+1</td></tr><tr><td>Степпер 15 / 30 мин</td><td>+1 / +2</td></tr><tr><td>Бонус дня всего — не больше</td><td>+2</td></tr><tr><td>Челлендж недели</td><td>+3</td></tr></table>
     <p class="small muted">Степпер внутри своей тренировки уже засчитан тренировкой — бонусом второй раз не идёт. Челлендж рассчитан на несколько дней, за один вечер его не закрыть.</p>
     <p><b>Норма недели</b> — сколько очков набрать с понедельника по воскресенье. Меняется в «Программе». Очки копятся и меняются на награды: «Ещё → Награды и копилка».</p>` }),
-  levels: () => ({ t: '⏱ Минимум, Короткая, Полная', h: `<ul><li><b>Минимум, ~4 мин, 1 очко</b> — 2 главных упражнения и 2 для шеи. Когда совсем нет сил или времени.</li><li><b>Короткая, ~12 мин, 3 очка</b> — разминка, 5 упражнений в 2 круга, шея.</li><li><b>Полная, ~27 мин, 5 очков</b> — разминка, 6 упражнений в 3 круга, степпер, заминка.</li></ul><p>Сами упражнения и их уровни — во вкладке «Программа».</p>` }),
+  levels: () => ({ t: '⏱ Минимум, Короткая, Полная', h: `<ul><li><b>Минимум, ~4 мин, 1 очко</b> — 2 главных упражнения и 2 для шеи. Когда совсем нет сил или времени.</li><li><b>Короткая, ~12 мин, 3 очка</b> — разминка, 5 упражнений в 2 круга, шея.</li><li><b>Полная, ~27 мин, 5 очков</b> — разминка, 6 упражнений в 3 круга, степпер, заминка.</li></ul><p>Сами упражнения и их уровни — во вкладке «Тренировки → С тренером», ниже кнопки «Начать».</p>` }),
+  cal: () => ({ t: '📅 Календарь', h: `<p>У каждого дня — две точки, по одной на каждого: <span class="calleg"><i class="cd p1 on"></i>занимались</span> <span class="calleg"><i class="cd p1 jk"></i>джокер</span> <span class="calleg"><i class="cd p1 sk"></i>пропуск с причиной или больничный</span> <span class="calleg"><i class="cd p1 no"></i>нет записи</span>.</p>
+    <p><b>Нажми на любой день</b> — откроется окно дня: тренировка («Была» / «Нет»), еда, шаги, степпер, вес. Так удобно дописать вчера или позавчера.</p>
+    <p>Жёлтым подсвечены дни последней недели без записи и без причины. Строка «Неделя» под календарём — очки и цепочка, нажми — подробности, джокеры и челлендж.</p>` }),
   challenge: () => ({ t: '🎯 Челлендж недели', h: `<p>Небольшая общая задача на неделю: например, «3 тренировки вдвоём» или «6 вечеров без печенья». Выполнили — +3 очка каждому. Челлендж — на неделю: тренировки считаются в разные дни, степпер — до 20 минут в день. Выбирается на планёрке, а без неё — сам, по очереди.</p>` }),
   plan: () => ({ t: '🗓 Планёрка', h: `<p>Раз в неделю, лучше в воскресенье, — 3 минуты вдвоём:</p><ol><li>смотрите итоги недели;</li><li>ставите на каждый день, сколько минут и во сколько, например «вт — 12 мин в 21:15»;</li><li>выбираете челлендж;</li><li>скачиваете напоминания на неделю в календарь.</li></ol><p>План общий на двоих. Конкретный план «день и время» выполняется заметно чаще, чем «постараемся». «Отдых» в плане — это запланированный джокер.</p>` }),
   rank: () => ({ t: '🏅 Звания', h: `<p>Звание растёт от всех заработанных очков: ${RANKS.map(r => `${esc(r.name)} — ${r.min}`).join(', ')}. Траты на награды звание не уменьшают.</p>` }),
@@ -53,7 +56,7 @@ function openHelp(topic) { const f = HELP[topic]; if (!f) return; const x = f();
 /* ============================ Сегодня ============================ */
 function startItems() {
   return [
-    { ok: PIDS.every(id => measuresOf(id).length), t: 'Стартовые замеры обоих: вес, талия, шея', short: 'замеры', act: 'openCheckin' },
+    { ok: PIDS.every(id => measuresOf(id).length), t: 'Стартовые замеры обоих: вес и талия', short: 'замеры', act: 'openCheckin' },
     { ok: PIDS.every(id => testsOf(id).length), t: 'Стартовый тест силы обоих', short: 'тест силы', act: 'openTest' },
     cloudApp()
       ? { ok: (() => { try { return localStorage.getItem(STORE_KEY + ':push') === '1'; } catch (e) { return false; } })(), t: 'Уведомления-напоминания на этом телефоне', short: 'напоминания', act: 'gotoReminders' }
@@ -63,19 +66,19 @@ function startItems() {
   ];
 }
 const startVisible = () => !UI.startHidden && startItems().some(i => !i.ok);
+/* Главная — только то, чем пользуются каждый день: итог вчера, записать тренировку или пропуск, шаги и степпер,
+   календарь месяца (любой прошлый день — нажал и заполнил), одна строка очков недели. Остальное — во вкладках и в «Ещё». */
 function renderToday() {
   const t = today(), d = parseD(t);
   applyPlanDefault();
-  let h = topbar('Ленивый тренер', `${DOW_FULL[d.getDay()]}, ${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`, `<button class="iconbtn" data-act="help" data-topic="overview" aria-label="Как это работает">${ico('help')}</button>`);
+  let h = topbar('Сегодня', `${DOW_FULL[d.getDay()]}, ${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`, `<button class="iconbtn" data-act="help" data-topic="overview" aria-label="Как это работает">${ico('help')}</button>`);
   if (saveFailed) h += noteHtml({ tone: 'bad', icon: '⚠️', html: '<b>Браузер не сохраняет данные</b> (приватный режим или запрет хранилища). После закрытия вкладки записи пропадут — сделайте копию данных.' });
   if (!S.onboarded) return h + `<div class="card"><div class="brand">${ico('dumbbell')}</div><h2>Привет! Я ваш ленивый тренер</h2><p class="muted">Настроим всё за 3 минуты: кто тренируется, зачем, когда и по каким правилам.</p><button class="btn big block accent" data-act="onboarding">${ONB > 0 ? 'Продолжить настройку' : 'Настроить'}</button></div>`;
-  const ins = insights().filter(n => !(n.key === 'baseline' && startVisible()));
-  h += yesterdayCard() + workoutCard() + dayQuickCard();
-  if (ins.length) {
-    h += noteHtml(ins[0]);
-    if (ins.length > 1) h += UI.allNotes ? ins.slice(1).map(noteHtml).join('') + '<button class="linkbtn" data-act="allNotes">Свернуть подсказки</button>' : `<button class="linkbtn" data-act="allNotes">Ещё ${ins.length - 1} ${plural(ins.length - 1, 'подсказка', 'подсказки', 'подсказок')}</button>`;
-  }
-  h += startChecklist() + weekCard() + statusCard() + scenariosCard() + lessonCardHtml();
+  if (typeof recapCard === 'function') h += recapCard();
+  h += todayHero();
+  const ins = insights().filter(n => ['bad', 'warn', 'ai'].includes(n.tone) && !(n.key === 'baseline' && startVisible()));
+  if (ins.length) h += noteHtml(ins[0]);           // одна — самая важная; остальные подсказки живут в уроках и справке
+  h += dayQuickCard() + calCard() + startChecklist();
   return h;
 }
 
@@ -90,61 +93,21 @@ function startChecklist() {
     <button class="linkbtn" data-act="hideStart">Скрыть насовсем</button></div>`;
 }
 
-/* Быстрые записи: одно упражнение — сразу в окно записи, курсор на «сколько» */
-const QUICK_EX = [{ n: 'Пресс', u: 'раз' }, { n: 'Отжимания', u: 'раз' }, { n: 'Приседания', u: 'раз' }, { n: 'Планка', u: 'сек' }, { n: 'Степпер', u: 'мин' }, { n: 'Прогулка', u: 'мин' }];
-const QUICK_NAMED = ['Степпер', 'Прогулка'];          // это активности — их имя становится названием записи
-const quickChips = (date, who) => `<div class="chips quickex">${QUICK_EX.map(x => `<button class="chip" data-act="quickLog" data-n="${x.n}" data-u="${x.u}"${date ? ` data-d="${date}"` : ''}${who ? ` data-who="${who}"` : ''}>${ico('plus')} ${x.n}</button>`).join('')}</div>`;
+/* Плитки окна записи: в чём считать, сколько ставить по умолчанию (одно нажатие — и можно записывать), иконка.
+   act — активность: её имя становится названием записи, если она одна */
+const QUICK_EX = [
+  { n: 'Активная игра', u: 'мин', v: 15, ic: 'gamepad', act: 1 },
+  { n: 'Степпер', u: 'мин', v: 15, ic: 'tv', act: 1 },
+  { n: 'Прогулка', u: 'мин', v: 20, ic: 'walk', act: 1 },
+  { n: 'Пресс', u: 'раз', v: 20, ic: 'dumbbell' },
+  { n: 'Отжимания', u: 'раз', v: 10, ic: 'dumbbell' },
+  { n: 'Приседания', u: 'раз', v: 20, ic: 'dumbbell' },
+  { n: 'Планка', u: 'сек', v: 60, ic: 'timer' }
+];
+const UNIT_WORD = { 'мин': 'минуты', 'раз': 'разы', 'сек': 'секунды', 'подх': 'подходы', 'км': 'километры' };
+const UNIT_STEP = { 'мин': 5, 'раз': 5, 'сек': 10, 'подх': 1, 'км': 0.5 };
 
-/* Записи тренировок: вдвоём — одной строкой (две записи одной группы), иначе по одной */
-function sessGroups(list) {
-  const out = [], seen = new Map();
-  for (const s of list) {
-    const k = s.group && s.joint ? s.group + '|' + s.date : s.id;
-    if (seen.has(k)) seen.get(k).push(s); else { const g = [s]; seen.set(k, g); out.push(g); }
-  }
-  return out;
-}
 function sessTitle(s) { return isOwn(s) ? (s.custom || 'Своя тренировка') : KINDS[s.kind].name + (s.workout ? ' ' + s.workout : ''); }
-/* Строка записи: нажал — открылась карточка (посмотреть, поправить, удалить) */
-function sessLine(g) {
-  const s = g[0], own = isOwn(s), mins = Math.round((s.dur || 0) / 60);
-  const who = g.length > 1 ? 'вдвоём' : esc(prof(s.pid).name);
-  const sub = [who, mins ? `${mins} мин` : '', own && RANK[s.kind] ? `= ${KINDS[s.kind].name}` : '', s.kind === 'micro' ? 'без очков' : '', own && s.items && s.items.length ? s.items.slice(0, 3).map(ownItemText).join(', ') + (s.items.length > 3 ? '…' : '') : ''].filter(Boolean).join(' · ');
-  return `<button class="sline" data-act="sessOpen" data-id="${esc(s.id)}"><span class="sd">${g.map(x => `<i class="dot ${x.pid}"></i>`).join('')}</span><span class="st"><b>${ico(own ? 'notebook' : 'dumbbell', 'in')} ${esc(sessTitle(s))}</b><small>${sub}</small></span><span class="sp">${g.map(x => '+' + x.points).join(' / ')}</span><span class="ma">${ico('chevr')}</span></button>`;
-}
-
-function workoutCard() {
-  const pids = whoPids(), lv = UI.level, t = today(), pl = planForDate(t);
-  const seg = [['p1', prof('p1').name], ['p2', prof('p2').name], ['both', 'Вдвоём']]
-    .map(([k, n]) => `<button aria-pressed="${UI.who === k}" data-act="who" data-v="${k}">${k === 'both' ? ico('users') : `<i class="dot ${k}"></i>`} ${esc(n)}</button>`).join('');
-  const done = pids.filter(id => dayStatus(id, t) === 'done');
-  const todays = S.sessions.filter(s => s.date === t && pids.includes(s.pid)).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  const lvls = ['min', 'short', 'full'].map(k => `<button class="lvl" aria-pressed="${lv === k}" data-act="level" data-v="${k}"><b>${KINDS[k].name}</b><span>~${fmtMin(planDuration(k, pids))} · ${pts(KINDS[k].points)}</span></button>`).join('');
-  const letters = lettersFor(pids), all = [];
-  const inside = pids.map(id => {
-    const p = prof(id), L = letters[id], n = lv === 'min' ? 2 : lv === 'short' ? 5 : 6;
-    const ids = mainSlots(id, L).slice(0, n).concat(lv === 'min' ? ['latraise', 'chintuck'] : []);
-    all.push(...ids.map(x => EX[x].name));
-    return `<div class="small" style="margin-top:8px"><span class="who"><i class="dot ${id}"></i>${esc(p.name)}</span>${lv === 'min' ? '' : ` — «${esc(PROGRAM_TITLES[p.sex][L])}»`}:
-      <div class="exchips">${ids.map(ex => `<button class="exchip" data-act="tech" data-ex="${ex}" data-pid="${id}">${esc(EX[ex].name)}</button>`).join('')}</div></div>`;
-  }).join('');
-  const uniq = [...new Set(all)], summ = `${uniq.slice(0, 2).join(', ')}${uniq.length > 2 ? ` и ещё ${uniq.length - 2}` : ''}`;
-  const progLine = lv === 'min' ? 'Минимум: 2 главных упражнения и 2 для шеи — когда совсем нет сил.' : `Сегодня ${pids.map(id => `${pids.length > 1 ? esc(prof(id).name) + ' — ' : ''}«${esc(PROGRAM_TITLES[prof(id).sex][letters[id]])}»`).join(', ')}. Программы А и Б чередуются, а уровни упражнений растут, когда отмечаешь «легко».`;
-  const partial = pids.length > 1 && done.length === 1 ? (() => { const other = pids.find(id => !done.includes(id)); return `<div class="planline"><span>${esc(prof(done[0]).name)} <span style="color:var(--good-ink)">${ico('check', 'in')}</span> · ${esc(prof(other).name)} — ещё нет</span></div>`; })() : '';
-  const allDone = done.length === pids.length, tpls = ownTplList();
-  return `<div class="card hero ${allDone ? 'done' : ''}"><div class="card-head"><h2>${allDone ? hic('checkc', 'good') + 'Сегодня сделано' : 'Сегодня'}</h2><span class="tiny">${pids.length > 1 ? '+1 очко каждому за «вдвоём»' : ''}</span></div>
-    <div class="seg">${seg}</div>${partial}
-    ${todays.length ? `<div class="slist">${sessGroups(todays).map(sessLine).join('')}</div>` : ''}
-    <button class="btn big block accent" data-act="ownToday">${ico('plus')} ${todays.length ? 'Записать ещё' : 'Записать тренировку'}</button>
-    ${tpls.length ? `<div class="tiny" style="margin:10px 0 4px">Мои тренировки — всё заполнится само:</div><div class="chips tplchips">${tpls.map(x => `<button class="chip tpl" data-act="tplLog" data-id="${esc(x.id)}">${ico('star')} ${esc(x.name)}</button>`).join('')}</div>` : ''}
-    <div class="tiny" style="margin:8px 0 4px">Быстро — одно упражнение:</div>${quickChips(null, UI.who)}
-    <div class="trainer"><div class="lvl-head"><b>С тренером — под таймер</b>${helpBtn('levels')}</div>
-      <p class="tiny" style="margin:2px 0 8px">${progLine}</p>
-      ${pl ? `<div class="planline" style="margin:0 0 8px">${ico('calendar')}<span>По плану: <b>${KINDS[pl.kind].name}</b>${pl.time ? ` в ${esc(pl.time)}` : ''}</span></div>` : ''}
-      <div class="levels">${lvls}</div>
-      <button class="btn block line" data-act="start" data-kind="${lv}" style="margin-top:10px">${ico('play')} Начать: ${KIND_TITLE[lv]}${pids.length > 1 ? ' вдвоём' : ''} · ${fmtMin(planDuration(lv, pids))}</button>
-      <details class="inside"><summary>Что внутри: ${esc(summ)}</summary><div class="tiny" style="margin-top:6px">Нажми на упражнение — покажу анимацию и технику.</div>${inside}</details></div></div>`;
-}
 
 /* Шаги и степпер за сегодня — прямо на главной */
 function dayQuickCard() {
@@ -160,98 +123,99 @@ function dayQuickCard() {
     <p class="tiny" style="margin-bottom:0">Степпер от 10 минут засчитывает день, от 15 — +1 очко. Шаги от ${S.household.stepsGoal.toLocaleString('ru-RU')} — +1.</p></div>`;
 }
 
-/* Неделя — прежде всего история: все записи по дням, правка в одно нажатие. План — рекомендация, он за шестерёнкой. */
-function weekCard() {
-  const t = today(), off = Math.min(0, UI.wkOff || 0), ws = addDays(weekStart(t), 7 * off), we = addDays(ws, 6), cur = off === 0;
-  const startMin = PIDS.map(id => prof(id).start).sort()[0], plan = weekPlan(ws), nplan = weekPlan(addDays(weekStart(t), 7)), dow = parseD(t).getDay();
-  const sel = UI.wkDay && UI.wkDay >= ws && UI.wkDay <= we ? UI.wkDay : null;
-  const cs = challengeState(ws), c = cs.c;
-  const mark = (id, d) => {
-    if (d > t) return '<i class="dot off"></i>';
-    const st = dayStatus(id, d);
-    return st === 'done' ? `<i class="dot ${id}"></i>` : st === 'joker' ? `<span class="mk j" title="джокер">${ico('card')}</span>` : st === 'pause' ? `<span class="mk s" title="больничный">${ico('thermo')}</span>` : st === 'miss' ? `<span class="mk x" title="пропуск">${ico('x')}</span>` : '<i class="dot off"></i>';
-  };
-  const days = [0, 1, 2, 3, 4, 5, 6].map(i => {
-    const d = addDays(ws, i), r = plan && plan[i], pre = d < startMin;
-    const label = pre ? '—' : r && r.kind ? KIND_MIN(r.kind) : plan ? ico('card') : '·';
-    return `<button class="wd ${d === t ? 'today' : ''} ${d < t ? 'past' : ''} ${pre ? 'pre' : ''} ${sel === d ? 'sel' : ''}" data-act="wkDay" data-v="${d}" aria-pressed="${sel === d}" aria-label="${fmtDLong(d)}"><span class="dn">${DOW_SHORT[parseD(d).getDay()]}</span><span class="pk ${r && r.kind ? 'k-' + r.kind : ''}">${label}</span><span class="dd">${pre ? '' : PIDS.map(id => mark(id, d)).join('')}</span></button>`;
-  }).join('');
-  /* список по дням, новые сверху */
-  let list = '';
-  for (let d = (sel || (we < t ? we : t)); d >= ws; d = addDays(d, -1)) {
-    if (d < startMin) break;
-    const recs = S.sessions.filter(s => s.date === d).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-    const gaps = d < t ? PIDS.filter(id => ['joker', 'miss', 'pause'].includes(dayStatus(id, d))) : [], noWhy = gaps.filter(id => dayStatus(id, d) !== 'pause' && !dayRec(id, d).skip);
-    if (recs.length || gaps.length || sel) {
-      list += `<div class="wkday"><span>${d === t ? 'Сегодня' : `${DOW_SHORT[parseD(d).getDay()]}, ${fmtD(d)}`}</span><button class="linkbtn" data-act="logDay" data-d="${d}" data-who="${gaps.length === 1 ? gaps[0] : 'both'}">${ico('plus', 'in')} добавить</button></div>`;
-      list += recs.length ? sessGroups(recs).map(sessLine).join('') : '';
-      if (gaps.length) list += `<div class="wkgap">${gaps.map(id => { const st = dayStatus(id, d), sk = dayRec(id, d).skip; return `<span><i class="dot ${id}"></i>${esc(prof(id).name)} — ${st === 'joker' ? 'джокер' : st === 'pause' ? 'больничный' : 'пропуск'}${sk && sk.r !== 'sick' ? ` · <button class="linkbtn" data-act="skipWhy" data-d="${d}" data-who="${id}" title="Изменить причину">${esc(skipLabel(sk.r).toLowerCase())}</button>` : ''}</span>`; }).join(' · ')}${noWhy.length ? ` <button class="linkbtn" data-act="skipWhy" data-d="${d}" data-who="${noWhy.length > 1 ? 'both' : noWhy[0]}">почему?</button>` : ''}</div>`;
-      if (!recs.length && !gaps.length) list += '<div class="wkgap">Записей нет</div>';
-    }
-    if (sel) break;
-  }
-  if (!list) list = `<div class="wkgap">${cur ? 'На этой неделе записей пока нет.' : 'Записей нет.'}</div>`;
-  const sum = PIDS.map(id => `<span><i class="dot ${id}"></i>${esc(prof(id).name)}: <b>${weekPoints(id, ws)}</b> из ${prof(id).weeklyGoal}</span>`).join('');
-  const prog = c.scope === 'team' ? `${Math.min(cs.team, c.target)} из ${c.target}` : PIDS.map(id => `${esc(prof(id).name)} ${Math.min(cs.per[id], c.target)} из ${c.target}`).join(', ');
-  const pl = cur ? planForDate(t) : null;
-  return `<div class="card" id="week"><div class="card-head"><h2>${hic('calendar')}Неделя</h2>
-      <span class="wknav"><button class="iconbtn sm" data-act="wkNav" data-v="-1" aria-label="Прошлая неделя" ${ws <= weekStart(startMin) ? 'disabled' : ''}>${ico('chevl')}</button><span class="tiny">${fmtD(ws)} – ${fmtD(we)}</span><button class="iconbtn sm" data-act="wkNav" data-v="1" aria-label="Следующая неделя" ${cur ? 'disabled' : ''}>${ico('chevr')}</button>${cur ? `<button class="iconbtn sm" data-act="openPlan" data-v="cur" aria-label="План недели: дни, время, челлендж">${ico('sliders')}</button>` : ''}</span></div>
-    <div class="weekstrip">${days}</div>
-    <div class="tiny wksum">${sum}</div>
-    <div class="slist wk">${list}</div>
-    ${sel ? '<button class="linkbtn" data-act="wkDay" data-v="">Показать всю неделю</button>' : ''}
-    ${cur ? `<div class="tiny planrec">${ico('calendar', 'in')} ${pl ? `План на сегодня: ${KINDS[pl.kind].name}${pl.time ? ` в ${esc(pl.time)}` : ''} — это рекомендация.` : plan ? 'По плану сегодня отдых.' : 'Плана на неделю нет — можно и без него.'} <button class="linkbtn" data-act="openPlan" data-v="cur">${plan ? 'изменить' : 'составить'}</button>${(dow === 6 || dow === 0) && !nplan ? ` · <button class="linkbtn" data-act="openPlan" data-v="next">план на следующую</button>` : ''}</div>
-    <div class="small challenge"><span>${emoIco(c.icon, '', 'target')}Челлендж: ${esc(c.title)} — <b>${prog}</b> ${cs.done ? `<span class="ok">${ico('check', 'in')}+3</span>` : ''}</span>${helpBtn('challenge')}</div>
-    ${challengeQuick(c)}` : `<div class="small challenge"><span>${emoIco(c.icon, '', 'target')}Челлендж: ${esc(c.title)} — ${cs.done ? `<span class="ok">${ico('check', 'in')} выполнен, +3</span>` : 'не выполнен'}</span></div>`}</div>`;
-}
-/* Отметить челлендж прямо на главной — без похода в Дневник (степпер — в карточке «Шаги и степпер») */
+/* Отметить челлендж прямо в окне «Неделя» — без похода в Дневник */
 function challengeQuick(c) {
   const t = today();
   let b = '';
   if (c.id === 'drinks7' || c.id === 'evening6') { const k = c.id === 'drinks7' ? 'drinks' : 'evening'; b = PIDS.map(id => { const on = !!(dayRec(id, t).food || {})[k]; return `<button class="chip ${on ? 'on' : ''}" data-act="chFood" data-pid="${id}" data-k="${k}">${ico(on ? 'check' : 'plus')} ${esc(prof(id).name)}: сегодня да</button>`; }).join(''); }
-  else if (c.id === 'food5' || c.id === 'steps4') b = `<button class="chip" data-act="tab" data-tab="diary">${ico('book')} Отметить в Дневнике</button>`;
+  else if (/stepper/.test(c.id)) b = PIDS.map(id => `<button class="chip" data-act="chStep" data-pid="${id}" data-v="10">${ico('tv')} ${esc(prof(id).name)}: +10 мин степпера</button>`).join('');
+  else if (c.id === 'food5' || c.id === 'steps4') b = `<button class="chip" data-act="dayOpen" data-d="${t}">${ico('calendar')} Отметить за сегодня</button>`;
   return b ? `<div class="chips chq">${b}</div>` : '';
 }
 
-function statusCard() {
-  const t = today();
-  const pc = pid => {
-    const p = prof(pid), st = dayStatus(pid, t), s = streak(pid), gp = streakGaps(pid), wp = weekPoints(pid), g = p.weeklyGoal;
-    const J = S.household.jokersPerWeek, jl = jokersLeft(pid), lvl = dayLevel(pid, t);
-    const mark = st === 'done' ? `<span class="today-mark done">${ico('check')}${['', 'есть', 'Короткая', 'Полная'][lvl]}</span>` : st === 'pause' ? `<span class="today-mark">${ico('thermo')}больничный</span>` : '<span class="today-mark">ещё нет</span>';
-    const jk = Array.from({ length: J }, (_, i) => i < jl ? ico('card') : ico('card', 'used')).join('');
-    return `<div class="pcard ${pid}"><div class="row"><span class="who"><i class="dot ${pid}"></i>${esc(p.name)}</span>${mark}</div>
-      <button class="stat" data-act="help" data-topic="streak"><span class="big">${ico('flame')}${s}</span><span class="lbl">${plural(s, 'день', 'дня', 'дней')} в цепочке${gp && s ? `<br>${gp > 1 ? 'пропуски закрыты джокерами' : 'пропуск закрыт джокером'}` : ''}</span></button>
-      <button class="stat" data-act="help" data-topic="jokers"><span class="jokers">${jk || '—'}</span><span class="lbl">${jl ? `пропусков без штрафа: ${jl} из ${J}` : 'пропуски на неделю кончились'}</span></button>
-      <button class="stat" data-act="help" data-topic="points"><div class="meter ${pid}"><i style="width:${Math.min(100, wp / g * 100)}%"></i></div><span class="lbl">неделя: <b>${wp}</b> из ${g} очков${wp >= g ? ` ${ico('checkc', 'in')}` : ''}</span></button></div>`;
+/* «Сегодня»: у каждого — есть ли тренировка; большая «Записать тренировку» и «Записать пропуск» */
+function todayHero() {
+  const t = today(), lvW = ['', 'Минимум', 'Короткая', 'Полная'];
+  const st = id => dayStatus(id, t), sk = id => dayRec(id, t).skip;
+  const line = PIDS.map(id => {
+    const ss = S.sessions.filter(s => s.pid === id && s.date === t), pts = ss.reduce((a, s) => a + (s.points || 0), 0), best = ss.reduce((a, s) => Math.max(a, RANK[s.kind] || 0), 0);
+    const v = st(id) === 'done' ? `<span class="okc">${ico('checkc', 'in')}${best ? lvW[best] : 'степпер'}${pts ? ` +${pts}` : ''}</span>`
+      : st(id) === 'pause' ? `<span class="tiny">${ico('thermo', 'in')}больничный</span>`
+        : sk(id) ? `<span class="tiny">${esc(skipLabel(sk(id).r).toLowerCase())}</span>` : '<span class="tiny">ещё нет</span>';
+    return `<span class="tw"><i class="dot ${id}"></i><b>${esc(prof(id).name)}</b>${v}</span>`;
+  }).join('');
+  const any = S.sessions.some(s => s.date === t), allDone = PIDS.every(id => st(id) === 'done');
+  const free = PIDS.filter(id => st(id) !== 'done' && st(id) !== 'pause' && !sk(id));
+  return `<div class="card hero today ${allDone ? 'done' : ''}">
+    <button class="today-line" data-act="dayOpen" data-d="${t}" aria-label="Сегодня: всё за день"><span class="tl">Сегодня</span>${line}<span class="ma">${ico('chevr')}</span></button>
+    <button class="btn big block accent" data-act="ownToday">${ico('plus')} ${any ? 'Записать ещё' : 'Записать тренировку'}</button>
+    ${free.length ? `<button class="btn block ghost skipmain" data-act="skipWhy" data-d="${t}" data-who="${free.length > 1 ? 'both' : free[0]}">${ico('note')} Записать пропуск</button>` : ''}</div>`;
+}
+
+/* Календарь месяца: у каждого дня — две точки (вы оба). Нажал на день — окно дня: тренировка, еда, шаги, вес.
+   Подсвечены дни последней недели без записи и без причины пропуска. */
+function calCard() {
+  const t = today(), cur = t.slice(0, 7), s0 = PIDS.map(id => prof(id).start).filter(Boolean).sort()[0] || t, first = s0.slice(0, 7);
+  const m = UI.calM && UI.calM >= first && UI.calM <= cur ? UI.calM : cur;
+  const [Y, M] = m.split('-').map(Number), dim = new Date(Y, M, 0).getDate(), lead = (new Date(Y, M - 1, 1).getDay() + 6) % 7;
+  const mark = (id, d) => {
+    if (d < (prof(id).start || s0)) return '';
+    const st = dayStatus(id, d), r = dayRec(id, d);
+    const c = st === 'done' ? 'on' : st === 'pause' ? 'ps' : r.skip ? 'sk' : st === 'joker' ? 'jk' : st === 'miss' ? 'no' : st === 'today' ? 'pend' : '';
+    return c ? `<i class="cd ${id} ${c}"></i>` : '';
   };
-  const team = weekPoints('p1') + weekPoints('p2'), tg = prof('p1').weeklyGoal + prof('p2').weeklyGoal;
-  const jar = jarEarned(), due = jar - jarPaidSum();
-  const miss = PIDS.filter(id => !dayRec(id, t).weight && !dayRec(id, t).food);
-  return `<div class="card"><div class="card-head"><h2>${hic('users')}Мы</h2><span class="tiny">нажми на цифру — объясню</span></div><div class="duo">${pc('p1')}${pc('p2')}</div>
+  let g = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map(x => `<span class="dw">${x}</span>`).join('') + '<span class="c out"></span>'.repeat(lead);
+  for (let k = 1; k <= dim; k++) {
+    const d = `${m}-${String(k).padStart(2, '0')}`, fut = d > t, pre = d < s0;
+    const need = !fut && !pre && d < t && d >= addDays(t, -7) && PIDS.some(id => ['miss', 'joker'].includes(dayStatus(id, d)) && !dayRec(id, d).skip);
+    const cls = ['c', fut ? 'fut' : '', pre ? 'pre' : '', d === t ? 'today' : '', need ? 'need' : ''].filter(Boolean).join(' ');
+    g += fut || pre ? `<span class="${cls}">${k}</span>` : `<button class="${cls}" data-act="dayOpen" data-d="${d}" aria-label="${fmtDLong(d)}${need ? ' — нет записи' : ''}">${k}<span class="m">${PIDS.map(id => mark(id, d)).join('')}</span></button>`;
+  }
+  const mName = new Date(Y, M - 1, 1).toLocaleDateString('ru-RU', { month: 'long' }), title = mName[0].toUpperCase() + mName.slice(1) + (Y !== +t.slice(0, 4) ? ' ' + Y : '');
+  const prev = `${M === 1 ? Y - 1 : Y}-${String(M === 1 ? 12 : M - 1).padStart(2, '0')}`, next = `${M === 12 ? Y + 1 : Y}-${String(M === 12 ? 1 : M + 1).padStart(2, '0')}`;
+  return `<div class="card calcard" id="cal"><div class="card-head"><h2>${hic('calendar')}${title}</h2>
+      <span class="calnav">${helpBtn('cal')}<button class="iconbtn sm" data-act="openPlan" data-v="cur" aria-label="План недели: дни, время, челлендж">${ico('sliders')}</button><button class="iconbtn sm" data-act="calNav" data-v="${prev}" aria-label="Прошлый месяц" ${m <= first ? 'disabled' : ''}>${ico('chevl')}</button><button class="iconbtn sm" data-act="calNav" data-v="${next}" aria-label="Следующий месяц" ${m >= cur ? 'disabled' : ''}>${ico('chevr')}</button></span></div>
+    <div class="cal">${g}</div>${pointsLine()}</div>`;
+}
+/* Очки недели, цепочка — одной строкой под календарём; подробности — в окне «Неделя» */
+function pointsLine() {
+  const parts = PIDS.map(id => `<span class="pl"><i class="dot ${id}"></i><b>${weekPoints(id)}</b><small>/${prof(id).weeklyGoal}</small><span class="fl">${ico('flame', 'in')}${streak(id)}</span></span>`).join('');
+  return `<button class="calfoot" data-act="weekInfo" aria-label="Неделя: очки, цепочка, джокеры, челлендж"><span class="cft">Неделя</span>${parts}<span class="ma">${ico('chevr')}</span></button>`;
+}
+function personStat(pid) {
+  const p = prof(pid), t = today(), st = dayStatus(pid, t), s = streak(pid), gp = streakGaps(pid), wp = weekPoints(pid), g = p.weeklyGoal;
+  const J = S.household.jokersPerWeek, jl = jokersLeft(pid), lvl = dayLevel(pid, t);
+  const mark = st === 'done' ? `<span class="today-mark done">${ico('check')}${['', 'есть', 'Короткая', 'Полная'][lvl]}</span>` : st === 'pause' ? `<span class="today-mark">${ico('thermo')}больничный</span>` : '<span class="today-mark">ещё нет</span>';
+  const jk = Array.from({ length: J }, (_, i) => i < jl ? ico('card') : ico('card', 'used')).join('');
+  return `<div class="pcard ${pid}"><div class="row"><span class="who"><i class="dot ${pid}"></i>${esc(p.name)}</span>${mark}</div>
+    <button class="stat" data-act="help" data-topic="streak"><span class="big">${ico('flame')}${s}</span><span class="lbl">${plural(s, 'день', 'дня', 'дней')} в цепочке${gp && s ? `<br>${gp > 1 ? 'пропуски закрыты джокерами' : 'пропуск закрыт джокером'}` : ''}</span></button>
+    <button class="stat" data-act="help" data-topic="jokers"><span class="jokers">${jk || '—'}</span><span class="lbl">${jl ? `пропусков без штрафа: ${jl} из ${J}` : 'пропуски на неделю кончились'}</span></button>
+    <button class="stat" data-act="help" data-topic="points"><div class="meter ${pid}"><i style="width:${Math.min(100, wp / g * 100)}%"></i></div><span class="lbl">неделя: <b>${wp}</b> из ${g} очков${wp >= g ? ` ${ico('checkc', 'in')}` : ''}</span></button></div>`;
+}
+/* Окно «Неделя»: цепочка, джокеры, очки обоих, команда, копилка, челлендж (отметить прямо здесь), план */
+function weekInfoBody() {
+  const t = today(), ws = weekStart(t), cs = challengeState(ws), c = cs.c, pl = planForDate(t), plan = weekPlan(ws), dow = parseD(t).getDay();
+  const team = weekPoints('p1') + weekPoints('p2'), tg = prof('p1').weeklyGoal + prof('p2').weeklyGoal, jar = jarEarned(), due = jar - jarPaidSum();
+  const prog = c.scope === 'team' ? `${Math.min(cs.team, c.target)} из ${c.target}` : PIDS.map(id => `${esc(prof(id).name)} ${Math.min(cs.per[id], c.target)} из ${c.target}`).join(', ');
+  return `<div class="duo">${PIDS.map(personStat).join('')}</div>
     <div class="team"><span>${ico('users')}Команда: <b>${team}</b> из ${tg}${team >= tg ? ` <span style="color:var(--good-ink)">${ico('checkc', 'in')} норма недели выполнена</span>` : ' очков'}</span></div>
-    ${jarOn() ? `<button class="rowlink" data-act="goto" data-tab="more" data-sub="rewards">${ico('coins')}<span>${fmtRub(jar)} на «${esc(S.household.jar.goal)}»${due > 0 ? ` · перевести ${fmtRub(due)}` : ''}</span><span class="ma">${ico('chevr')}</span></button>` : ''}
-    ${miss.length ? `<button class="rowlink warn" data-act="tab" data-tab="diary">${ico('book')}<span>Дневник: вес и еда ещё не внесены${PIDS.length === miss.length ? '' : ' — ' + miss.map(id => esc(prof(id).name)).join(', ')}</span><span class="ma">${ico('chevr')}</span></button>` : ''}</div>`;
+    ${jarOn() ? `<button class="rowlink" data-act="wkGo" data-tab="more" data-sub="rewards">${ico('coins')}<span>${fmtRub(jar)} на «${esc(S.household.jar.goal)}»${due > 0 ? ` · перевести ${fmtRub(due)}` : ''}</span><span class="ma">${ico('chevr')}</span></button>` : ''}
+    <h3>${emoIco(c.icon, '', 'target')} Челлендж: ${esc(c.title)} ${helpBtn('challenge')}</h3>
+    <p class="small" style="margin:0">${prog} ${cs.done ? `<span class="ok" style="color:var(--good-ink)">${ico('check', 'in')} +3</span>` : ''}</p>
+    ${challengeQuick(c)}
+    <h3>${ico('calendar', 'in')} План недели</h3>
+    <p class="small" style="margin:0">${pl ? `Сегодня по плану: <b>${KINDS[pl.kind].name}</b>${pl.time ? ` в ${esc(pl.time)}` : ''} — это рекомендация.` : plan ? 'Сегодня по плану отдых.' : 'Плана нет — можно и без него.'}</p>
+    <div class="btn-row" style="margin-top:8px"><button class="btn ghost small" data-act="openPlan" data-v="cur">${ico('sliders')} ${plan ? 'Изменить план' : 'Составить план'}</button>${(dow === 6 || dow === 0) && !weekPlan(addDays(ws, 7)) ? `<button class="btn ghost small" data-act="openPlan" data-v="next">План на следующую</button>` : ''}</div>`;
+}
+function openWeekInfo() { openModal(`${mHead(`${hic('star')}Неделя ${fmtD(weekStart(today()))} – ${fmtD(addDays(weekStart(today()), 6))}`)}<div id="wk-info">${weekInfoBody()}</div>`); }
+function weekInfoRefresh() { const b = $('#wk-info'); if (b) b.innerHTML = weekInfoBody(); }
+
+/* Сегодня не до тренировки — короткие выходы (в окне «Записать пропуск» за сегодня) */
+function scenariosHtml() {
+  return `<details class="mwmore skscen"><summary>${ico('bulb', 'in')} Ещё не поздно: выход на каждый случай</summary>
+    <div class="scen-grid">${SCENARIOS.map(s => `<button class="scen ${s.id === 'lazy' ? 'lazy' : ''}" data-act="scenario" data-id="${s.id}"><span class="e">${emoIco(s.icon, '', 'bulb')}</span>${esc(s.title)}</button>`).join('')}</div></details>`;
 }
 
-function scenariosCard() {
-  return `<div class="card"><div class="card-head"><h2>${hic('bulb')}Сегодня не до тренировки?</h2><span class="tiny">выбери, что мешает</span></div>
-    <p class="small muted" style="margin-top:0">Не пропускаем, а упрощаем: для каждой ситуации — свой короткий выход.</p>
-    <div class="scen-grid">${SCENARIOS.map(s => `<button class="scen ${s.id === 'lazy' ? 'lazy' : ''}" data-act="scenario" data-id="${s.id}"><span class="e">${emoIco(s.icon, '', 'bulb')}</span>${esc(s.title)}</button>`).join('')}</div>
-    <button class="linkbtn scen-skip" data-act="skipWhy" data-d="${today()}" data-who="both">${ico('note', 'in')} Уже не получилось? Отметь почему — за сегодня или прошлый день</button></div>`;
-}
-
-function countdownLine() {
-  const dl = S.household.deadline, left = daysBetween(today(), dl.date);
-  if (left < 0) return '';
-  const need = PIDS.map(pid => {
-    const p = prof(pid), tr = weightTrend(pid), cur = tr ? tr.nowAvg : p.startWeight;
-    if (!cur || !p.goalWeight) return null;
-    const kg = cur - p.goalWeight;
-    return kg > 0 ? `${esc(p.name)} −${fmtNum(kg / Math.max(1, left / 7), 2)} кг в неделю` : `${esc(p.name)} — цель достигнута`;
-  }).filter(Boolean).join(' · ');
-  return `<div class="card flat"><div class="countdown"><span class="e">${hic('hourglass')}</span><div><div class="big">${dayWord(left)} до «${esc(dl.title)}»</div><div class="tiny">${need ? 'Нужный средний темп: ' + need : 'Укажите вес и цель в «Ещё → Профили» — посчитаю нужный темп'}</div></div></div></div>`;
-}
 
 /* ============================ Дневник ============================ */
 const TRACKER_IDEAS = [
@@ -263,7 +227,6 @@ const TRACKER_IDEAS = [
   { name: 'Растяжка', icon: '🧘', type: 'check' }
 ];
 const TRACKER_ICONS = ['📌', '💧', '😴', '🚶', '💊', '📵', '🧘', '🍎', '🚭', '📖'];
-const ACTIVITY_IDEAS = ['Своя тренировка', 'Степпер', 'Прогулка', 'Бассейн', 'Йога', 'Велосипед'];
 let TRK_EDIT = false, FOOD_EDIT = false;
 /* Идеи своих правил еды — под их ловушки (газировка, вечерний чай с печеньем, пиво и фастфуд по выходным) */
 const FOOD_IDEAS = [
@@ -275,86 +238,11 @@ const FOOD_IDEAS = [
   { icon: '🥣', name: 'Завтрак с белком', hint: 'Яйца, творог, йогурт' }
 ];
 function lastWeight(pid, before) { const ws = weights(pid).filter(x => x.d <= before); return ws.length ? ws[ws.length - 1].w : (parseFloat(prof(pid).startWeight) || null); }
-function renderDiary() {
-  const pid = UI.logPid, p = prof(pid), t = diaryDate(), isToday = t === today(), r = dayRec(pid, t), fc = foodCount(pid, t);
-  let h = topbar('Дневник', 'вес, еда, шаги и ваши отметки') + personSeg(pid, 'logPid');
-  const days = []; for (let i = 6; i >= 0; i--) days.push(addDays(today(), -i));
-  const dLabel = isToday ? 'Сегодня' : `${DOW_FULL[parseD(t).getDay()]}, ${fmtDLong(t)}`;
-  h += `<div class="card"><div class="daypick">${days.map(d => {
-    const rr = dayRec(pid, d), mk = (rr.weight ? '<i class="mk-w"></i>' : '') + (foodOk(pid, d) ? '<i class="mk-f"></i>' : '') + (dayStatus(pid, d) === 'done' ? '<i class="mk-t"></i>' : '');
-    return `<button class="dp ${d === t ? 'on' : ''}" data-act="diaryPick" data-v="${d}" aria-label="${fmtDLong(d)}"><span class="dn">${DOW_SHORT[parseD(d).getDay()]}</span><b>${parseD(d).getDate()}</b><span class="mk">${mk}</span></button>`;
-  }).join('')}</div>
-    <div class="daynav"><button class="iconbtn" data-act="diaryDay" data-v="-1" aria-label="Предыдущий день">${ico('chevl')}</button><div class="dl"><b>${dLabel}</b>${t === p.start ? ' <span class="tag">день старта</span>' : ''}${isToday ? '' : '<br><button class="linkbtn" data-act="diaryToday">к сегодняшнему дню</button>'}</div><button class="iconbtn" data-act="diaryDay" data-v="1" ${isToday ? 'disabled' : ''} aria-label="Следующий день">${ico('chevr')}</button></div>
-    <div class="tiny mklegend"><span><i class="mk-w"></i>вес</span><span><i class="mk-f"></i>бонус за еду</span><span><i class="mk-t"></i>тренировка</span><span>бонус дня <b>+${dayBonus(pid, t)}</b> ${helpBtn('bonus')}</span></div></div>`;
-
-  /* вес */
-  const tr = weightTrend(pid), ws = weights(pid).filter(x => daysBetween(x.d, t) <= 30 && x.d <= t), lw = lastWeight(pid, addDays(t, -1));
-  const spark = ws.length >= 2 ? sparkline(ws.map(x => x.w), `var(--${pid})`) : '';
-  h += `<div class="card"><div class="card-head"><h2>${hic('scale')}Вес</h2><span class="tiny">${t === p.start ? 'это и есть «вес на старте» в профиле' : 'утром, после туалета, до еды'}</span></div>
-    <div class="bigin"><button class="iconbtn" data-act="wAdj" data-v="-0.1" aria-label="Минус 0,1 кг">${ico('minus')}</button><input type="text" inputmode="decimal" placeholder="${lw ? fmtNum(lw) : '—'}" value="${esc(r.weight ?? '')}" data-change="dayNum" data-k="weight" aria-label="Вес, кг"><button class="iconbtn" data-act="wAdj" data-v="0.1" aria-label="Плюс 0,1 кг">${ico('plus')}</button><span>кг</span></div>
-    ${lw && !r.weight ? `<div class="tiny center">В поле — прошлый вес. Кнопки − и + запишут его с поправкой на 0,1.</div>` : ''}
-    ${tr ? `<div class="small center">Среднее за 7 дней: <b>${fmtNum(tr.nowAvg)} кг</b>${tr.deltaWeek != null ? ` · за неделю ${fmtSigned(tr.deltaWeek)} кг` : ''}</div>` : '<div class="small center muted">Взвешивайтесь каждое утро — по среднему за неделю видно реальный тренд.</div>'}${spark}</div>`;
-
-  /* активность */
-  const sess = S.sessions.filter(s => s.pid === pid && s.date === t);
-  h += `<div class="card"><h2>${hic('activity')}Активность</h2>
-    <div class="field"><div><div class="lab">${ico('steps')}Шаги</div><div class="hint">от ${S.household.stepsGoal.toLocaleString('ru-RU')} → +1 очко</div></div><input type="number" inputmode="numeric" min="0" placeholder="—" value="${esc(r.steps ?? '')}" data-change="dayNum" data-k="steps" aria-label="Шаги"></div>
-    <div class="chips" style="margin:-2px 0 6px">${[1000, 2000, 5000].map(v => `<button class="chip" data-act="stepsAdd" data-v="${v}">+${v.toLocaleString('ru-RU')}</button>`).join('')}</div>
-    <div class="field"><div><div class="lab">${ico('tv')}Степпер под сериал</div><div class="hint">15 мин → +1, 30 мин → +2</div></div><div class="stepper-ctl"><button data-act="stepperAdd" data-v="-5" aria-label="Минус 5 минут">−</button><span class="v">${r.stepper || 0} мин</span><button data-act="stepperAdd" data-v="5" aria-label="Плюс 5 минут">+</button></div></div>
-    <h3>${ico('dumbbell')}Тренировки и активности ${isToday ? 'сегодня' : 'в этот день'}</h3>
-    ${sess.length ? sess.map(sessRowHtml).join('') : '<p class="small muted" style="margin:4px 0">Пока ничего.</p>'}
-    <button class="btn ghost small block" data-act="manualWorkout" style="margin-top:6px">${ico('plus')} Тренировка или активность</button>
-    ${diarySkipLine(pid, t)}
-    <p class="tiny">Занимались по-своему или без приложения — запишите в блокнот: упражнения, сколько раз и минут, заметку. Всё попадёт в «Прогресс» и в отчёт для ИИ.</p></div>`;
-
-  /* еда */
-  const fr = foodRules(), fg = foodGoal();
-  h += `<div class="card"><div class="card-head"><h2>${hic('utensils', 'good')}Еда ${helpBtn('food')}</h2><button class="linkbtn" data-act="foodEdit">${FOOD_EDIT ? 'готово' : 'изменить'}</button></div>
-    ${FOOD_EDIT ? `<p class="small muted" style="margin-top:0">Правила общие для вас двоих. Бонус +1 — за ${fg} из ${fr.length}.</p>
-      ${fr.map(f => `<div class="sessrow"><span>${emoIco(f.icon || '🍽', '', 'utensils')}${esc(f.name)}${f.hint ? `<br><span class="tiny">${esc(f.hint)}</span>` : ''}</span><button class="iconbtn sm" data-act="foodDel" data-id="${esc(f.id)}" aria-label="Убрать правило">${ico('trash')}</button></div>`).join('')}
-      <div class="addrow"><input id="food-new" type="text" maxlength="50" placeholder="Своё правило, например «Ужин до 21:00»" aria-label="Новое правило"><button class="btn ghost small" data-act="foodAdd">Добавить</button></div>
-      <div class="chips" style="margin-top:8px">${FOOD_IDEAS.filter(x => !fr.some(f => f.name === x.name)).map((x, i) => `<button class="chip" data-act="foodIdea" data-i="${FOOD_IDEAS.indexOf(x)}">${ico('plus')} ${esc(x.name)}</button>`).join('')}</div>
-      ${S.household.foodRules ? '<button class="linkbtn" data-act="foodReset" style="margin-top:8px">вернуть 4 стандартных</button>' : ''}`
-    : `<p class="small muted" style="margin:0 0 4px">Вечером отметь, что получилось сегодня. Калории не считаем. <b>${fc} из ${fr.length}</b> ${fc >= fg ? `· <span style="color:var(--good-ink)">${ico('checkc', 'in')} +1 очко</span>` : `· ${fg} из ${fr.length} = +1 очко`}</p>
-      ${fr.map(f => toggleRow(`data-change="food" data-id="${esc(f.id)}"`, (r.food || {})[f.id], `${emoIco(f.icon || '🍽', '', 'utensils')}${esc(f.name)}`, esc(f.hint || ''))).join('')}
-      <textarea rows="2" maxlength="300" placeholder="Что ел(а) — по желанию: «вечером чипсы с пивом», «весь день по плану»" data-change="foodNote" style="margin-top:8px" aria-label="Что ел(а) сегодня">${esc(r.foodNote || '')}</textarea>
-      ${foodWeekBlock(t)}`}</div>`;
-
-  /* свои отметки */
-  const trs = S.household.trackers || [], tv = r.tr || {};
-  const trIco = x => emoIco(x.icon || '📌', '', 'pin');
-  h += `<div class="card"><div class="card-head"><h2>${hic('pin')}Свои отметки</h2>${trs.length ? `<button class="linkbtn" data-act="trkEdit">${TRK_EDIT ? 'готово' : 'изменить'}</button>` : ''}</div>
-    ${trs.length ? trs.map(x => TRK_EDIT
-      ? `<div class="sessrow"><span>${trIco(x)}${esc(x.name)}${x.type === 'num' ? ` <span class="tiny">(${esc(x.unit || '')}${x.goal ? ', цель ' + esc(x.goal) : ''})</span>` : ''}</span><button class="iconbtn sm" data-act="trkDel" data-id="${esc(x.id)}" aria-label="Удалить отметку">${ico('trash')}</button></div>`
-      : x.type === 'num'
-        ? `<div class="field"><div><div class="lab">${trIco(x)}${esc(x.name)}</div>${x.goal ? `<div class="hint">цель ${esc(x.goal)} ${esc(x.unit || '')}${tv[x.id] >= x.goal ? ` · <span style="color:var(--good-ink)">${ico('checkc', 'in')}</span>` : ''}</div>` : ''}</div><input type="text" inputmode="decimal" placeholder="—" value="${esc(tv[x.id] ?? '')}" data-change="trk" data-id="${esc(x.id)}" data-type="num" aria-label="${esc(x.name)}"></div>`
-        : toggleRow(`data-change="trk" data-id="${esc(x.id)}"`, tv[x.id], `${trIco(x)}${esc(x.name)}`)).join('')
-      : '<p class="small muted" style="margin-top:0">Отмечайте то, что важно именно вам: воду, сон, прогулки, витамины. Очков не дают — это для вас и для отчёта ИИ.</p>'}
-    <button class="btn ghost small" data-act="trkAdd" style="margin-top:8px">${ico('plus')} Добавить свою отметку</button></div>`;
-
-  /* настроение и заметка */
-  h += `<div class="card"><h2>${hic('smile')}Как день</h2><div class="mood">${moodBtns('dayMood', r.mood)}</div>
-    <textarea rows="2" placeholder="Заметка: как спали, что помешало, что получилось…" data-change="dayNote" style="margin-top:10px">${esc(r.note || '')}</textarea>
-    ${toggleRow('data-change="pause"', r.pause, `${ico('thermo')}Больничный${isToday ? ' сегодня' : ''}`, 'Цепочка замрёт, джокеры не потратятся. Только если правда болеешь.')}</div>`;
-  return h;
-}
-/* Еда за неделю словами — раз в неделю, на глаз, без калорий; уходит в отчёт для ИИ */
-function foodWeekBlock(t) {
-  const ws = weekStart(t), pid = UI.logPid, txt = ((S.foodWeek || {})[ws] || {})[pid] || '';
-  return `<div class="fweek" id="fweek"><div class="lab">${ico('note')}Неделя словами <span class="tiny">${esc(weekLabel(t))} · ${esc(prof(pid).name)}</span></div>
-    <div class="hint">Раз в неделю, на глаз: что ели, где сорвались, что получилось. Калории не нужны — ИИ разберёт и подскажет 1–2 замены.</div>
-    <textarea rows="3" maxlength="800" data-change="foodWeek" data-ws="${ws}" placeholder="Например: дома в основном нормально; 2 вечера чипсы; в субботу пицца и пиво; сладкое почти каждый день после обеда" aria-label="Еда за неделю словами">${esc(txt)}</textarea></div>`;
-}
 function foodRulesEdit(fn) {
   const l = JSON.parse(JSON.stringify(foodRules()));
   fn(l);
   freezeFood();        // прошлые дни сохраняют бонус по старым правилам
   S.household.foodRules = l; S.household.updated = Date.now(); save(); render();
-}
-function sparkline(vals, col) {
-  const W = 300, H = 46, mn = Math.min(...vals), mx = Math.max(...vals), sp = (mx - mn) || 1;
-  const pts_ = vals.map((v, i) => `${(i / (vals.length - 1) * (W - 8) + 4).toFixed(1)},${(H - 6 - (v - mn) / sp * (H - 12)).toFixed(1)}`).join(' ');
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts_}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="tiny center">вес за последние 30 дней</div>`;
 }
 function openTrackerAdd() {
   openModal(`${mHead(`${hic('pin')}Своя отметка`)}
@@ -369,15 +257,21 @@ function openTrackerAdd() {
 }
 function addTracker(x) { (S.household.trackers = S.household.trackers || []).push({ id: 't' + uid(), name: x.name, icon: x.icon || '📌', type: x.type === 'num' ? 'num' : 'check', unit: x.unit || '', goal: x.goal ?? null }); S.household.updated = Date.now(); save(); }
 /* ---------- блокнот: свои тренировки ---------- */
-function sessRowHtml(s) {
-  const own = isOwn(s), mins = Math.round((s.dur || 0) / 60);
-  const title = own ? `${ico('notebook')}${esc(s.custom || 'Своя тренировка')} · ${mins} мин` : `${ico('dumbbell')}${esc(KINDS[s.kind].name + (s.workout ? ' ' + s.workout : ''))}`;
-  const sub = [own ? (s.kind === 'micro' ? 'без очков' : `= ${KINDS[s.kind].name}`) : s.kind === 'micro' ? `не засчитана — ${ico('note', 'in')} поправить, если сделали больше` : '', s.joint ? 'вдвоём' : '', s.manual && !own ? 'вручную' : '', s.edited ? 'поправлено' : ''].filter(Boolean).join(' · ');
-  return `<div class="sess"><div class="sessrow"><button class="linkrow" data-act="sessOpen" data-id="${esc(s.id)}">${title}${sub ? ` <span class="tiny">${sub}</span>` : ''}</button><b>+${s.points}</b><button class="iconbtn sm" data-act="editSession" data-id="${esc(s.id)}" aria-label="Посмотреть и изменить запись">${ico('edit')}</button><button class="iconbtn sm" data-act="delSession" data-id="${esc(s.id)}" aria-label="Удалить запись">${ico('trash')}</button></div>
-    ${own && s.items && s.items.length ? `<div class="sessitems">${s.items.map(x => `<span>${esc(ownItemText(x))}</span>`).join('')}</div>` : ''}${s.note ? `<div class="sessnote">${ico('note', 'in')} ${esc(s.note)}</div>` : ''}</div>`;
-}
 let MW_EDIT = null;
-const mwRow = (x = {}) => `<div class="mwrow"><input class="mw-n" type="text" maxlength="50" list="mw-exl" placeholder="Упражнение" value="${esc(x.n || '')}" aria-label="Упражнение" data-change="mwName"><input class="mw-v" type="text" inputmode="decimal" placeholder="30" value="${esc(x.v ?? '')}" aria-label="Сколько"><select class="mw-u" aria-label="Единица">${OWN_UNITS.map(u => `<option ${u === (x.u || 'раз') ? 'selected' : ''}>${u}</option>`).join('')}</select><button class="iconbtn sm" data-act="mwDelRow" aria-label="Убрать упражнение">${ico('x')}</button></div>`;
+/* Знакомые названия: плитки и видео-тренировка из закладок (её строка тоже — с иконкой и − / +) */
+const MW_KNOWN = QUICK_EX.concat([{ n: 'Видео-тренировка', u: 'мин', v: 15, ic: 'video', act: 1 }]);
+const mwKnown = x => x ? MW_KNOWN.find(q => q.n === String(x.n || '').trim() && (!x.u || q.u === x.u)) || null : null;
+/* Строка упражнения в окне записи. Знакомое — название словами, цифра кнопками − / +;
+   своё — поле названия и единица. Внутри всегда .mw-n / .mw-v / .mw-u (черновик, шаблоны и проверки читают их). */
+function mwRow(x = {}) {
+  const q = mwKnown(x), u = x.u || (q && q.u) || 'раз', v = x.v ?? '';
+  const stp = unit => `<span class="stp"><button type="button" data-act="mwStep" data-v="-1" aria-label="Меньше">${ico('minus')}</button><input class="mw-v" type="text" inputmode="decimal" placeholder="${q ? q.v : '—'}" value="${esc(v)}" aria-label="Сколько">${unit ? `<small>${unit}</small>` : ''}<button type="button" data-act="mwStep" data-v="1" aria-label="Больше">${ico('plus')}</button></span>`;
+  const del = `<button class="iconbtn sm" data-act="mwDelRow" aria-label="Убрать упражнение">${ico('x')}</button>`;
+  if (q) return `<div class="mwrow known${q.act ? ' act' : ''}"><span class="ti">${ico(q.ic)}</span><span class="mwl"><b>${esc(q.n)}</b><small>${isComplexEx(q.n) ? 'как 5 упражнений' : q.act ? 'сколько всего' : 'за всю тренировку'}</small></span><input class="mw-n" type="hidden" value="${esc(q.n)}"><input class="mw-u" type="hidden" value="${u}">${stp(u)}${del}</div>`;
+  return `<div class="mwrow own"><span class="ti">${ico('edit')}</span><input class="mw-n" type="text" maxlength="50" list="mw-exl" placeholder="Что делали" value="${esc(x.n || '')}" aria-label="Упражнение" data-change="mwName">${del}
+    <span class="own2"><select class="mw-u" aria-label="В чём считать">${OWN_UNITS.map(o => `<option ${o === u ? 'selected' : ''}>${o}</option>`).join('')}</select>${stp('')}</span></div>`;
+}
+const mwDayWord = d => d === today() ? 'Сегодня' : d === addDays(today(), -1) ? 'Вчера' : `${DOW_SHORT[parseD(d).getDay()]}, ${fmtD(d)}`;
 function ownNameList() {
   const names = new Set(['Степпер']);
   for (const e of (S.household.ownEx || [])) if (e.verdict !== 'не стоит') names.add(e.name);   // сначала — словарь от ИИ
@@ -396,72 +290,103 @@ function recentOwn(pid) {
 /* Если минут не указали — прикидываем: минуты и секунды как есть, повтор ≈ 3 с, подход ≈ 1,5 мин */
 const mwEstimate = items => Math.max(1, Math.ceil(items.reduce((a, x) => a + (x.v || 0) * ({ 'мин': 1, 'сек': 1 / 60, 'раз': 3 / 60, 'подх': 1.5, 'км': 10 }[x.u] || 0), 0)));
 function mwItemsFromForm() { return cleanOwnItems($$('#mw-items .mwrow').map(r => ({ n: $('.mw-n', r).value, v: $('.mw-v', r).value, u: $('.mw-u', r).value }))); }
-/* Окно «Записать тренировку»: кто → когда → что делали (кнопки упражнений) → минуты → сразу видно, как засчитается.
-   Редкое — под «ещё»: название и описание словами, тренировка из приложения без таймера. */
-const ACT_NAMES = ['Степпер', 'Прогулка', 'Бассейн', 'Йога', 'Велосипед', 'Бег', 'Растяжка'];   // активность — её имя и есть название записи
-/* «Мои тренировки» (шаблоны) в окне записи: нажал — подставились упражнения, цифры и название */
+const ACT_NAMES = ['Степпер', 'Прогулка', 'Активная игра', 'Бассейн', 'Йога', 'Велосипед', 'Бег', 'Растяжка'];   // активность — её имя и есть название записи
+/* «Повторить»: мои тренировки (шаблоны) и недавние свои записи — нажал, и всё подставилось; остаётся «Записать» */
+function mwRepList(pid) {
+  const tpls = ownTplList(), keys = new Set(tpls.map(x => x.items.map(i => i.n).join('|')));
+  const rec = recentOwn(pid).filter(s => !keys.has(s.items.map(i => i.n).join('|')));   // шаблон уже есть — «как в прошлый раз» не нужен
+  return tpls.map(t => ({ t })).concat(rec.map(s => ({ s })));
+}
+function mwRepRow(o, i) {
+  const items = o.t ? o.t.items : o.s.items, min = o.t ? o.t.min : Math.round((o.s.dur || 0) / 60);
+  const k = ownCredit(min || mwEstimate(items), items, '');
+  const own = !o.t && o.s.custom && o.s.custom !== 'Своя тренировка';
+  const title = o.t ? o.t.name : own ? o.s.custom : 'Как ' + fmtD(o.s.date);
+  const sub = (own ? fmtD(o.s.date) + ' · ' : '') + items.slice(0, 3).map(ownItemText).join(' · ') + (items.length > 3 ? '…' : '') + (min ? ` · ${min} мин` : '');
+  return `<button class="rep${i >= 3 ? ' more' : ''}" data-act="${o.t ? 'mwTpl' : 'mwRepeat'}" data-id="${esc(o.t ? o.t.id : o.s.id)}"><span class="ri">${ico(o.t ? 'star' : 'repeat')}</span><span class="rt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${k === 'micro' ? '' : `<span class="pt">+${KINDS[k].points}</span>`}</button>`;
+}
 function mwTplBox(cur) {
-  const tpls = ownTplList(); if (!tpls.length) return '';
-  const t = tpls.find(x => x.id === cur);
-  return `<div class="lab" style="margin-top:14px">${ico('star', 'in')} Мои тренировки</div>
-    <div class="chips tplchips">${tpls.map(x => `<button class="chip tpl${x.id === cur ? ' on' : ''}" data-act="mwTpl" data-id="${esc(x.id)}">${ico('star')} ${esc(x.name)}</button>`).join('')}</div>
-    ${t ? `<div class="tiny tplline">Подставил «${esc(t.name)}» — поправь цифры, если было иначе. <button class="linkbtn" data-act="tplDel" data-id="${esc(t.id)}">Удалить шаблон</button></div>` : ''}`;
+  const t = cur && ownTplList().find(x => x.id === cur), reps = mwRepList((MW_OPEN || {}).pid || UI.logPid);
+  return (t ? `<div class="tiny tplline">${ico('star', 'in')} Подставил «${esc(t.name)}» — поправь цифры, если было иначе. <button class="linkbtn" data-act="tplDel" data-id="${esc(t.id)}">Удалить шаблон</button></div>` : '')
+    + (reps.length ? `<div class="reps"><div class="lab">Повторить</div>${reps.map(mwRepRow).join('')}${reps.length > 3 ? `<button class="linkbtn repall" data-act="mwRepAll">ещё ${reps.length - 3}</button>` : ''}</div>` : '');
 }
 function mwKeepBox(cur, on) {
   const t = cur && ownTplList().find(x => x.id === cur);
-  return t ? toggleRow('id="mw-keep"', on, `Обновить «${esc(t.name)}» этими цифрами`, 'кнопка на главной запомнит новый набор')
-    : toggleRow('id="mw-keep"', on, `${ico('star', 'in')} Запомнить как мою тренировку`, 'появится на главной кнопкой — в следующий раз всё заполнится само');
+  return t ? toggleRow('id="mw-keep"', on, `Обновить «${esc(t.name)}» этими цифрами`, 'в следующий раз подставятся они')
+    : toggleRow('id="mw-keep"', on, `${ico('star', 'in')} Запомнить как мою тренировку`, 'появится в «Повторить» — в следующий раз всё заполнится само');
 }
 function mwTplRefresh() {
   const b = $('#mw-tplbox'); if (b && !MW_EDIT) b.innerHTML = mwTplBox(MW_TPL);
   const k = $('#mw-keepbox'); if (k) k.innerHTML = mwKeepBox(MW_TPL, false);
 }
-let MW_TPL = null, MW_OPEN = null;
-/* opts: noDraft — не подставлять черновик; keepDate / keepWho — день и «кто» заданы явно (важнее черновика) */
+/* Кто и когда — две «таблетки» сверху: обычно уже верно, нажал — раскрылся выбор */
+function mwPills() {
+  const wp = $('#mw-whop'), dp = $('#mw-datep');
+  if (wp) { const w = ($('#mw-who') || {}).dataset?.value || 'both'; wp.innerHTML = `<span class="dots">${(w === 'both' ? PIDS : [w]).map(id => `<i class="dot ${id}"></i>`).join('')}</span>${w === 'both' ? 'Вдвоём' : esc(prof(w).name)}${ico('chevd', 'in')}`; }
+  if (dp) dp.innerHTML = `${ico('calendar', 'in')}${mwDayWord(($('#mw-date') || {}).value || today())}${ico('chevd', 'in')}`;
+}
+const mwTileBtn = q => `<button class="tile${q.act ? ' act' : ''}" data-act="mwTile" data-n="${esc(q.n)}"><span class="ti">${ico(q.ic)}</span><span><b>${esc(q.n)}</b><small>${UNIT_WORD[q.u]}</small></span></button>`;
+let MW_TPL = null, MW_OPEN = null, LAST_OWN = null;
+/* Окно «Записать тренировку» — спокойное: кто и когда (уже выбраны), «Повторить», плитки «Что делали?».
+   Нажал плитку — появилась строка с цифрой по умолчанию и кнопками − / +, плитки уступают место строке «＋ ещё».
+   Внизу — «Записать» с тем, как засчитается. Редкое — под «Подробнее»: название, описание, шаблон, тренировка из приложения.
+   opts: noDraft — не подставлять черновик; keepDate / keepWho — день и «кто» заданы явно (важнее черновика) */
 function openManualWorkout(editId, whoPre, datePre, opts = {}) {
   const ed = editId ? S.sessions.find(s => s.id === editId) : null;
   if (ed && !isOwn(ed)) { openSessionNote(ed); return; }
   const eid = ed ? ed.id : null, dr = opts.noDraft ? null : mwDraftGet(eid), tpls = ed ? [] : ownTplList();
   const okDate = x => /^\d{4}-\d{2}-\d{2}$/.test(x || '') && x <= today() && x >= addDays(today(), -180);
-  const t = dr && !opts.keepDate && okDate(dr.date) ? dr.date : ed ? ed.date : (datePre || diaryDate());
-  const pid0 = ed ? ed.pid : UI.logPid, mate = ed ? sessMate(ed) : null;
-  const who0 = dr && !opts.keepWho && (dr.who === 'both' || PIDS.includes(dr.who)) ? dr.who : whoPre || pid0;
+  const t = dr && !opts.keepDate && okDate(dr.date) ? dr.date : ed ? ed.date : okDate(datePre) ? datePre : typeof diaryDate === 'function' ? diaryDate() : today();
+  const pid0 = ed ? ed.pid : PIDS.includes(whoPre) ? whoPre : UI.logPid, mate = ed ? sessMate(ed) : null;
+  const who0 = dr && !opts.keepWho && (dr.who === 'both' || PIDS.includes(dr.who)) ? dr.who : whoPre === 'both' || PIDS.includes(whoPre) ? whoPre : pid0;
   const tpl0 = dr && dr.tpl && tpls.some(x => x.id === dr.tpl) ? dr.tpl : null;
-  const tplKeys = new Set(tpls.map(x => x.items.map(i => i.n).join('|')));
-  const rec = ed ? [] : recentOwn(pid0).filter(s => !tplKeys.has(s.items.map(i => i.n).join('|')));   // шаблон уже есть — «как в прошлый раз» не нужен
   const y = addDays(today(), -1), dsel = t === today() ? 'today' : t === y ? 'yday' : 'other';
   const named = ed && ed.custom && ed.custom !== 'Своя тренировка' && !(ed.items || []).some(x => x.n === ed.custom);
   const items0 = dr ? dr.items || [] : ed && ed.items && ed.items.length ? ed.items : [];
   const min0 = dr ? dr.min : ed ? Math.round((ed.dur || 0) / 60) || '' : '', name0 = dr ? dr.name : named ? ed.custom : '', note0 = dr ? dr.note : ed && ed.note || '';
   const drAt = dr ? new Date(dr.ts) : null, drWhen = drAt ? (Date.now() - dr.ts < 20 * 3600e3 ? 'от ' + drAt.toTimeString().slice(0, 5) : 'от ' + drAt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })) : '';
-  openModal(`${mHead(ed ? `${hic('edit')}Своя тренировка` : `${hic('plus')}Записать тренировку`)}<div id="mw-form">
+  MW_OPEN = { editId: eid, whoPre, datePre, opts, pid: pid0 };     // MW_EDIT — после openModal: закрытие прошлого окна пишет черновик в своё место
+  openModal(`${mHead(ed ? `${hic('edit')}Своя тренировка` : `${hic('plus')}Записать тренировку`)}<div id="mw-form" class="${items0.length || +min0 > 0 || (note0 || '').trim() ? 'has-items' : ''}">
     ${dr ? `<div class="mwdraft">${ico('note', 'in')}<span>Вернул недописанное ${drWhen}</span><button class="linkbtn" data-act="mwDraftDrop">Начать заново</button></div>` : ''}
-    ${ed ? `<p class="small muted" style="margin-top:0"><span class="who"><i class="dot ${pid0}"></i>${esc(prof(pid0).name)}</span>${mate ? ` и <span class="who"><i class="dot ${mate.pid}"></i>${esc(prof(mate.pid).name)}</span>` : ''} · сейчас: <b>${KINDS[ed.kind].name}</b>, +${ed.points}</p>`
-      : `<div class="seg" id="mw-who" data-value="${who0}">${[['p1', prof('p1').name], ['p2', prof('p2').name], ['both', 'Вдвоём']].map(([k, n]) => `<button aria-pressed="${k === who0}" data-act="segPick" data-group="mw-who" data-v="${k}">${k === 'both' ? ico('users') : `<i class="dot ${k}"></i>`} ${esc(n)}</button>`).join('')}</div>`}
-    <div class="seg" id="mw-dsel" style="margin-top:8px">${[['today', 'Сегодня'], ['yday', 'Вчера'], ['other', dsel === 'other' ? fmtD(t) : 'Другой день']].map(([k, n]) => `<button aria-pressed="${dsel === k}" data-act="mwDate" data-v="${k}">${n}</button>`).join('')}</div>
-    <input id="mw-date" class="wide" type="date" value="${t}" min="${addDays(today(), -180)}" max="${today()}" aria-label="День тренировки" style="margin-top:8px;${dsel === 'other' ? '' : 'display:none'}">
+    ${ed ? `<p class="small muted" style="margin:0 0 8px"><span class="who"><i class="dot ${pid0}"></i>${esc(prof(pid0).name)}</span>${mate ? ` и <span class="who"><i class="dot ${mate.pid}"></i>${esc(prof(mate.pid).name)}</span>` : ''} · сейчас: <b>${KINDS[ed.kind].name}</b>, +${ed.points}</p>` : ''}
+    <div class="pills">${ed ? '' : '<button class="pill" id="mw-whop" data-act="mwPill" data-v="who" aria-expanded="false"></button>'}<button class="pill" id="mw-datep" data-act="mwPill" data-v="date" aria-expanded="false"></button></div>
+    ${ed ? '' : `<div class="mwpick" id="mw-whobox" hidden><div class="seg" id="mw-who" data-value="${who0}">${[['p1', prof('p1').name], ['p2', prof('p2').name], ['both', 'Вдвоём']].map(([k, n]) => `<button aria-pressed="${k === who0}" data-act="segPick" data-group="mw-who" data-v="${k}">${k === 'both' ? ico('users') : `<i class="dot ${k}"></i>`} ${esc(n)}</button>`).join('')}</div></div>`}
+    <div class="mwpick" id="mw-datebox" hidden><div class="seg" id="mw-dsel">${[['today', 'Сегодня'], ['yday', 'Вчера'], ['other', `${ico('calendar', 'in')} Другой`]].map(([k, n]) => `<button aria-pressed="${dsel === k}" data-act="mwDate" data-v="${k}">${n}</button>`).join('')}</div>
+      <input id="mw-date" class="wide" type="date" value="${t}" min="${addDays(today(), -180)}" max="${today()}" aria-label="День тренировки" style="margin-top:8px;${dsel === 'other' ? '' : 'display:none'}"></div>
     <div id="mw-tplbox">${ed ? '' : mwTplBox(tpl0)}</div>
-    <div class="lab" style="margin-top:14px">Что делали <span class="tiny">нажми — добавится строка, впиши сколько</span></div>
-    <div class="chips quickex" style="margin-top:6px">${QUICK_EX.map(x => `<button class="chip" data-act="mwQuick" data-n="${x.n}" data-u="${x.u}">${ico('plus')} ${x.n}</button>`).join('')}<button class="chip" data-act="mwAddRow">${ico('edit')} Своё</button></div>
-    ${rec.length ? `<div class="chips" style="margin-top:6px">${rec.map(s => `<button class="chip ghostchip" data-act="mwRepeat" data-id="${esc(s.id)}">${ico('repeat')} Как ${fmtD(s.date)}: ${esc((s.items || []).slice(0, 2).map(x => x.n).join(', ') || s.custom || 'своя')}${(s.items || []).length > 2 ? '…' : ''}</button>`).join('')}</div>` : ''}
+    <div class="qq">Что делали?</div>
     <div id="mw-items">${items0.map(mwRow).join('')}</div>
-    <div class="field"><div><label for="mw-min">Минут всего</label><div class="hint">не помните — посчитаю по списку</div></div><input id="mw-min" type="number" inputmode="numeric" min="1" max="600" placeholder="—" value="${esc(min0 ?? '')}"></div>
-    <div class="mwprev" id="mw-prev" aria-live="polite"></div>
-    <div id="mw-keepbox">${mwKeepBox(tpl0, !!(dr && dr.keep))}</div>
-    <details class="mwmore" ${(ed && (ed.note || named)) || (dr && (dr.note || dr.name)) ? 'open' : ''}><summary>Название и описание словами</summary>
+    <div class="tiles" id="mw-tiles">${QUICK_EX.map(mwTileBtn).join('')}<button class="tile own" data-act="mwAddRow"><span class="ti">${ico('edit')}</span><span><b>Своё</b><small>что угодно</small></span></button></div>
+    <div class="chips mwadd" id="mw-add">${QUICK_EX.map(q => `<button class="chip" data-act="mwTile" data-n="${esc(q.n)}">${ico('plus')} ${esc(q.n)}</button>`).join('')}<button class="chip" data-act="mwAddRow">${ico('edit')} Своё</button></div>
+    <label class="mwtot" for="mw-min">${ico('clock')}<span>Всего минут <small>не помнишь — посчитаю</small></span><input id="mw-min" type="number" inputmode="numeric" min="1" max="600" placeholder="—" value="${esc(min0 ?? '')}"></label>
+    <details class="mwmore" ${(ed && (ed.note || named)) || (dr && (dr.note || dr.name || dr.keep)) ? 'open' : ''}><summary>Подробнее: название, описание${ed ? '' : ', шаблон'}</summary>
       <div class="field"><label for="mw-name">Название</label><input id="mw-name" type="text" maxlength="40" list="mw-acts" placeholder="Своя тренировка" value="${esc(name0 || '')}"></div>
       <datalist id="mw-acts">${ACT_NAMES.map(n => `<option value="${n}"></option>`).join('')}</datalist>
       <label class="lab" for="mw-note" style="display:block;margin-top:6px">Словами — что делали и как прошло</label>
       <textarea id="mw-note" rows="3" maxlength="600" placeholder="Например: 20 минут степпер, 30 подъёмов ноги с хлопком, 15 прыжков. Шея не болела.">${esc(note0 || '')}</textarea>
-      <p class="tiny" style="margin-bottom:0">Можно и без списка: упражнения посчитаю по пунктам описания. Названия потом поправит ИИ и скажет, полезны ли они.</p></details>
-    ${ed ? '' : `<details class="mwmore"><summary>Тренировка из приложения, но без таймера</summary><p class="tiny" style="margin:6px 0">Делали по памяти — запишу сразу, одним нажатием:</p><div class="levels">${['min', 'short', 'full'].map(k => `<button class="lvl" data-act="mwApp" data-k="${k}"><b>${KINDS[k].name}</b><span>~${KIND_MIN(k)} · ${pts(KINDS[k].points)}</span></button>`).join('')}</div></details>`}
-    <datalist id="mw-exl">${ownNameList().map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist></div>
+      <p class="tiny">Можно и без списка: упражнения посчитаю по пунктам описания. Названия потом поправит ИИ и скажет, полезны ли они.</p>
+      ${ed ? '' : `<div id="mw-keepbox">${mwKeepBox(tpl0, !!(dr && dr.keep))}</div>
+      <div class="lab" style="margin-top:12px">Тренировка из приложения, но без таймера</div><p class="tiny" style="margin:2px 0 6px">Делали по памяти — запишу сразу, одним нажатием:</p>
+      <div class="levels">${['min', 'short', 'full'].map(k => `<button class="lvl" data-act="mwApp" data-k="${k}"><b>${KINDS[k].name}</b><span>~${KIND_MIN(k)} · ${pts(KINDS[k].points)}</span></button>`).join('')}</div>`}</details>
+    <datalist id="mw-exl">${ownNameList().map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
     ${mate ? toggleRow('id="mw-both"', true, 'У обоих — тренировались вместе', `${esc(prof(pid0).name)} и ${esc(prof(mate.pid).name)}: изменения и удаление — у обоих`) : ''}
-    ${ed ? `<div class="btn-row" style="margin-top:10px"><button class="btn accent" data-act="manualSave">Сохранить</button><button class="btn danger" data-act="sessDel" data-id="${esc(ed.id)}">${ico('trash')} Удалить</button></div>` : '<button class="btn big block accent" data-act="manualSave" style="margin-top:10px">Записать</button>'}`);
-  MW_EDIT = eid; MW_TPL = tpl0; MW_OPEN = { editId: eid, whoPre, datePre, opts }; MW_LIVE = true;   // после openModal: закрытие прошлого окна сохранило его черновик
+    <div class="mwfoot">${ed ? `<div class="btn-row"><button class="btn accent" id="mw-save" data-act="manualSave">Сохранить <span class="bx" id="mw-cr" hidden></span></button><button class="btn danger" data-act="sessDel" data-id="${esc(ed.id)}">${ico('trash')} Удалить</button></div>`
+      : `<button class="btn big block accent" id="mw-save" data-act="manualSave">Записать <span class="bx" id="mw-cr" hidden></span></button>`}
+      <div class="mwprev" id="mw-prev" aria-live="polite"></div></div></div>`);
+  MW_EDIT = eid; MW_TPL = tpl0; MW_LIVE = true;   // после openModal: закрытие прошлого окна сохранило его черновик
   MW_INIT = dr ? null : mwCore(mwFormState());
   mwPreview(true);
   if (dr) mwDraftSave(true);      // окно снова открыто — если телефон выгрузит приложение, оно откроется само
+}
+/* Добавить знакомое упражнение (плитка, «＋ ещё», быстрая запись): строка с цифрой по умолчанию — можно сразу «Записать» */
+function mwAddKnown(n, u, v) {
+  const box = $('#mw-items'); if (!box || !n) return;
+  const rows = $$('#mw-items .mwrow'), has = rows.find(r => $('.mw-n', r).value.trim() === n);
+  if (has) { has.classList.remove('flash'); void has.offsetWidth; has.classList.add('flash'); return; }   // уже есть — подсветить
+  const q = mwKnown({ n, u }), html = mwRow({ n, u: u || (q ? q.u : 'раз'), v: v !== undefined ? v : q ? q.v : '' });
+  const empty = rows.find(r => !$('.mw-n', r).value.trim() && !$('.mw-v', r).value.trim());
+  if (empty) empty.outerHTML = html; else box.insertAdjacentHTML('beforeend', html);
+  mwPreview();
 }
 
 /* ---------- черновик окна записи ----------
@@ -514,25 +439,28 @@ function mwDraftResume() {
 /* Живая подсказка «как засчитается» — пересчитывается при любом вводе в окне записи; заодно запоминает черновик */
 function mwPreview(init) {
   if (!init) mwDraftSave(true);
-  const box = $('#mw-prev'); if (!box) return;
-  const items = mwItemsFromForm(), note = ($('#mw-note') || {}).value || '', m = parseInt(($('#mw-min') || {}).value, 10) || 0;
-  if (!items.length && !m && !note.trim()) { box.innerHTML = `<span class="tiny">Отметь упражнения кнопками выше — или просто укажи минуты.</span>`; return; }
-  const mins = m || (items.length ? mwEstimate(items) : 0), k = ownCredit(mins, items, note), n = items.length || Math.min(ownTextCount(note), 8);
-  const next = k === 'min' ? 'до Короткой — от 12 мин и 3 упражнений' : k === 'short' ? 'до Полной — от 25 мин и 5 упражнений' : '';
+  const f = $('#mw-form'), box = $('#mw-prev'); if (!f || !box) return;
+  const rows = $$('#mw-items .mwrow'), items = mwItemsFromForm(), note = ($('#mw-note') || {}).value || '', mEl = $('#mw-min'), m = parseInt((mEl || {}).value, 10) || 0;
+  f.classList.toggle('has-items', rows.length > 0 || m > 0 || !!note.trim());     // есть строки — плитки уступают место «＋ ещё» и минутам
+  const names = new Set(rows.map(r => $('.mw-n', r).value.trim()));
+  $$('#mw-add [data-n]').forEach(b => { b.hidden = names.has(b.dataset.n); });
+  mwPills();
+  const est = items.length ? mwEstimate(items) : 0;
+  if (mEl) mEl.placeholder = est ? '≈' + est : '—';
+  const cr = $('#mw-cr'), btn = $('#mw-save');
+  if (!items.length && !m && !note.trim()) { box.textContent = ''; if (cr) cr.hidden = true; if (btn) btn.classList.add('off'); return; }
+  if (btn) btn.classList.remove('off');
+  const mins = m || est, k = ownCredit(mins, items, note), n = ownExN(items, note), cx = items.some(x => isComplexEx(x.n));
+  const both = ($('#mw-who') || {}).dataset?.value === 'both' || !!($('#mw-both') || {}).checked;
+  const next = k === 'min' ? (cx ? 'до Короткой — от 12 мин' : 'до Короткой — от 12 мин и 3 упражнений') : k === 'short' ? (cx ? 'до Полной — от 25 мин' : 'до Полной — от 25 мин и 5 упражнений') : '';
+  if (cr) { cr.hidden = false; cr.textContent = k === 'micro' ? 'без очков' : `${KINDS[k].name} +${KINDS[k].points}`; cr.classList.toggle('mu', k === 'micro'); }
   box.innerHTML = k === 'micro'
-    ? `${ico('info', 'in')} Пока без очков: засчитывается от 4 минут.${!m && items.length ? ` <span class="tiny">По списку ≈${mins} мин — если было дольше, впиши минуты.</span>` : ''}`
-    : `${ico('checkc', 'in')} Засчитается: <b>${KINDS[k].name}</b> · +${KINDS[k].points}<span class="tiny"> · ${m ? m + ' мин' : '≈' + mins + ' мин по списку'}${n ? `, упражнений: ${n}` : ''}${next ? ` · ${next}` : ''}</span>`;
+    ? `Пока без очков: засчитывается от 4 минут${!m && items.length ? ` · по списку ≈${mins} мин — было дольше? впиши минуты` : ''}`
+    : `Засчитается: <b>${KINDS[k].name}</b>, +${KINDS[k].points}${both ? ' каждому' : ''} · ${m ? m + ' мин' : '≈' + mins + ' мин по списку'}${cx ? ' · комплекс — как 5 упражнений' : n ? ` · упражнений: ${n}` : ''}${next ? ` · ${next}` : ''}`;
 }
 
 /* ---------- «Вчера без тренировки»: забыли записать — или почему не занимались ---------- */
 const skipLabel = r => (SKIP_REASONS.find(x => x.id === r) || { name: r }).name;
-function yesterdayCard() {
-  const y = addDays(today(), -1), who = PIDS.filter(id => ['joker', 'miss'].includes(dayStatus(id, y)) && !(dayRec(id, y).skip));
-  if (!who.length) return '';
-  const w = who.length > 1 ? 'both' : who[0];
-  return `<div class="card ycard"><div class="card-head"><h2>${hic('calendar')}Вчера без тренировки</h2><span class="tiny">${who.map(id => `<i class="dot ${id}"></i>${esc(prof(id).name)}`).join(' ')}</span></div>
-    <div class="btn-row"><button class="btn ghost" data-act="logDay" data-d="${y}" data-who="${w}">${ico('plus')} Забыли записать</button><button class="btn ghost" data-act="skipWhy" data-d="${y}" data-who="${w}">${ico('note')} Не занимались — почему?</button></div></div>`;
-}
 /* «Почему не занимались» — за сегодня, вчера или любой день до полугода назад (кто, когда, причина, подробности) */
 let SKIP = null;
 const SKIP_DAYS = 180;
@@ -554,19 +482,13 @@ function openSkipWhy(date, who, text) {
     <label class="lab" for="sk-t" style="display:block;margin-top:10px">Подробнее <span class="tiny">необязательно</span></label>
     <textarea id="sk-t" rows="2" maxlength="200" placeholder="Например: ребёнок не спал до полуночи">${esc(text != null ? text : cur.t || '')}</textarea>
     <button class="btn big block accent" data-act="skipSave" style="margin-top:10px">Сохранить</button>
-    ${cur.r ? `<button class="linkbtn" data-act="skipClear" style="margin-top:12px">${ico('trash', 'in')} Убрать причину</button>` : ''}`);
+    ${cur.r ? `<button class="linkbtn" data-act="skipClear" style="margin-top:12px">${ico('trash', 'in')} Убрать причину</button>` : ''}
+    ${date === t && !cur.r ? `<div class="sknow">${ico('bolt', 'in')}<span><b>Ещё не поздно:</b> Минимум — 4 минуты, и день засчитан.</span><button class="btn small accent" data-act="skMin">Начать</button></div>${scenariosHtml()}` : ''}`);
 }
 /* Сменили день в окне — открыть его заново за этот день (кто и набранный текст сохраняются) */
 function skipReopen(date) {
   const who = ($('#sk-who') || {}).dataset?.value || 'both', txt = ($('#sk-t') || {}).value;
   closeModal(true); openSkipWhy(date, who, txt);
-}
-/* Строка в Дневнике: тренировки не было — почему (за любой день) */
-function diarySkipLine(pid, d) {
-  const st = dayStatus(pid, d), sk = dayRec(pid, d).skip, isT = d === today();
-  if (st === 'done' || st === 'before' || st === 'future') return '';
-  if (sk) return `<div class="skipline">${ico(st === 'pause' ? 'thermo' : 'note')}<span>${isT ? 'Сегодня' : 'В этот день'} без тренировки: <b>${esc(skipLabel(sk.r))}</b>${sk.t ? ` — ${esc(sk.t)}` : ''}</span><button class="linkbtn" data-act="skipWhy" data-d="${d}" data-who="${pid}">изменить</button></div>`;
-  return `<button class="btn ghost small block skipbtn" data-act="skipWhy" data-d="${d}" data-who="${pid}">${ico('note')} ${isT ? 'Сегодня не до тренировки — отметить почему' : 'Не занимались — отметить почему'}</button>`;
 }
 const SESS_KINDS = ['micro', 'min', 'short', 'full'];
 /* Вторая запись той же тренировки вдвоём (у партнёра) */
@@ -615,68 +537,18 @@ function setSessionKind(s, k) {
 }
 
 /* ============================ сравнение пары ============================ */
-function pctWeight(pid, from) {
-  const ws = weights(pid); if (ws.length < 2) return null;
-  const first = ws[0].d, base = from < first ? first : from;
-  const a = avg7(from < first ? addDays(first, 6) : from, ws), b = avg7(ws[ws.length - 1].d, ws);
-  if (a == null || b == null || daysBetween(base, ws[ws.length - 1].d) < 3) return null;
-  return { pct: (b - a) / a * 100, kg: b - a };
-}
-function pctMeasure(pid, key, from) {
-  const ms = measuresOf(pid).filter(m => m[key] != null); if (ms.length < 2) return null;
-  const base = ms.filter(m => m.date <= from).slice(-1)[0] || ms[0], last = ms[ms.length - 1];
-  if (base === last) return null;
-  return { pct: (last[key] - base[key]) / base[key] * 100, abs: last[key] - base[key] };
-}
 function pointsBetween(pid, a, b) {
   let p = 0;
   for (const s of S.sessions) if (s.pid === pid && s.date >= a && s.date <= b) p += s.points || 0;
   for (let d = a; d <= b; d = addDays(d, 1)) p += dayBonus(pid, d);
   return p;
 }
-function doneDaysBetween(pid, a, b) { let n = 0; for (let d = a; d <= b; d = addDays(d, 1)) if (dayStatus(pid, d) === 'done') n++; return n; }
-function compareCard() {
-  const per = UI.cmp || 'week', t = today();
-  const from = per === 'week' ? addDays(t, -7) : per === 'month' ? addDays(t, -30) : PIDS.map(id => prof(id).start).sort()[0];
-  const from1 = per === 'week' ? addDays(t, -6) : per === 'month' ? addDays(t, -29) : from;      // счётчики: ровно 7 / 30 дней, включая сегодня
-  const name = id => `<b>${esc(prof(id).name)}</b>`;
-  const pct = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmtNum(Math.abs(v), 1) + '%';
-  const lossRow = (title, a, b, hint) => {
-    const va = a ? a.pct : null, vb = b ? b.pct : null;
-    if (va == null && vb == null) return `<div class="cmprow"><div class="ct">${title}</div><div class="tiny muted">${hint}</div></div>`;
-    const mx = Math.max(Math.abs(va || 0), Math.abs(vb || 0), 0.1);
-    const bar = (id, v) => `<div class="cbar"><span class="cn"><i class="dot ${id}"></i>${esc(prof(id).name)}</span><span class="ctrack"><i style="width:${v == null ? 0 : Math.abs(v) / mx * 100}%;background:${v != null && v > 0 ? 'var(--ink-3)' : `var(--${id})`}"></i></span><b>${v == null ? '—' : pct(v) + (v > 0 ? ' (набор)' : '')}</b></div>`;
-    let verdict = '';
-    if (va != null && vb != null) {
-      /* «вровень», если после округления до 0,1% цифры одинаковые — иначе выходит «впереди: −0,7% против −0,7%» */
-      if (va <= 0 && vb <= 0) verdict = pct(va) === pct(vb) ? 'Идёте вровень' : `${name(va < vb ? 'p1' : 'p2')} впереди: ${pct(Math.min(va, vb))} против ${pct(Math.max(va, vb))}`;
-      else if (va > 0 && vb > 0) verdict = 'Пока у обоих небольшой набор — смотрите на талию и силу, а первые недели это часто вода.';
-      else { const good = va <= 0 ? 'p1' : 'p2'; verdict = `${name(good)} уже минус, у ${name(otherPid(good))} пока ${pct(good === 'p1' ? vb : va)}`; }
-    }
-    return `<div class="cmprow"><div class="ct">${title}</div>${bar('p1', va)}${bar('p2', vb)}${verdict ? `<div class="small">${verdict}</div>` : ''}</div>`;
-  };
-  const cnt = (title, va, vb, one, few, many) => {
-    const mx = Math.max(va, vb, 1);
-    const bar = (id, v) => `<div class="cbar"><span class="cn"><i class="dot ${id}"></i>${esc(prof(id).name)}</span><span class="ctrack"><i style="width:${v / mx * 100}%;background:var(--${id})"></i></span><b>${v}</b></div>`;
-    const d = Math.abs(va - vb), verdict = d === 0 ? 'Поровну' : `${name(va > vb ? 'p1' : 'p2')} впереди на ${d} ${plural(d, one, few, many)}`;
-    return `<div class="cmprow"><div class="ct">${title}</div>${bar('p1', va)}${bar('p2', vb)}<div class="small">${verdict}</div></div>`;
-  };
-  const wa = pctWeight('p1', from), wb = pctWeight('p2', from);
-  const team = (wa ? wa.kg : 0) + (wb ? wb.kg : 0);
-  return `<div class="card"><div class="card-head"><h2>${hic('users')}Мы вдвоём ${helpBtn('compare')}</h2></div>
-    <div class="seg">${[['week', 'Неделя'], ['month', 'Месяц'], ['all', 'С начала']].map(([k, n]) => `<button aria-pressed="${per === k}" data-act="cmp" data-v="${k}">${n}</button>`).join('')}</div>
-    ${lossRow(`${ico('scale')}<span>Вес: на сколько % похудели (среднее за 7 дней)</span>`, wa, wb, 'Мало взвешиваний за период — нужно хотя бы 3–4 утра.')}
-    ${lossRow(`${ico('ruler')}<span>Талия: на сколько % уменьшилась</span>`, pctMeasure('p1', 'waist', from), pctMeasure('p2', 'waist', from), 'Нужно минимум 2 замера талии.')}
-    ${cnt(`${ico('dumbbell')}<span>Дней с тренировкой</span>`, doneDaysBetween('p1', from1, t), doneDaysBetween('p2', from1, t), 'день', 'дня', 'дней')}
-    ${cnt(`${ico('star')}<span>Очки</span>`, pointsBetween('p1', from1, t), pointsBetween('p2', from1, t), 'очко', 'очка', 'очков')}
-    ${(wa || wb) ? `<div class="note good" style="margin-bottom:0"><span class="ic">${ico('users')}</span><div>Командный результат по весу: <b>${fmtSigned(team, 1)} кг</b> на двоих.</div></div>` : ''}</div>`;
-}
 
 /* ============================ Ещё: меню и разделы ============================ */
 const MORE_MENU = [
   ['profiles', 'user', 'Профили', 'имена, рост, вес на старте и цель, «зачем»', '#3f86f0'],
   ['contract', 'signature', 'Договор и фанты', 'правила вдвоём', '#8b6cf6'],
-  ['rewards', 'gift', 'Награды и копилка', 'очки → призы, деньги на море', '#f2763a'],
+  ['rewards', 'gift', 'Награды и копилка', 'очки → призы, звания, достижения', '#f2763a'],
   ['course', 'cap', 'Курс «Ленивый старт»', 'уроки по минуте в день', '#16a394'],
   ['ref', 'bookopen', 'Как это работает', 'словарик, правила, методика', '#3a9e63'],
   ['place', 'mat', 'Место для тренировок', 'договорённости, список меняется под вас', '#d9952a'],
@@ -687,7 +559,7 @@ const MORE_MENU = [
   ['settings', 'sliders', 'Настройки', 'цель-дедлайн, звук, тема, джокеры, сброс', '#707a8e']
 ];
 const MORE_GROUPS = [['Мы вдвоём', ['profiles', 'contract', 'rewards']], ['Учиться', ['course', 'ref', 'place']], ['Телефон', ['rem', 'install']], ['Данные и настройки', ['account', 'data', 'settings']]];
-const menuTxt = m => m[0] === 'rewards' && !jarOn() ? ['Награды', 'очки → призы'] : [m[2], m[3]];
+const menuTxt = m => m[0] === 'rewards' && !jarOn() ? ['Награды', 'очки → призы, звания, достижения'] : [m[2], m[3]];
 function renderMore() {
   const sub = UI.moreSub, item = MORE_MENU.find(m => m[0] === sub);
   if (!item) {
@@ -702,7 +574,7 @@ function renderMore() {
     case 'course': h += lessonsView(); break;
     case 'ref': h += glossaryCard() + techBasicsCard() + guideBody(); break;
     case 'place': h += `<p class="small" style="margin-top:0"><b>Что это.</b> Не уборка и не покупки, а несколько договорённостей, которые сокращают путь от «надо бы» до «начали». Отметьте, что уже сделали. Пункт не подходит — поменяйте или удалите.</p><div class="card" id="envBox">${envBody()}</div>`; break;
-    case 'rewards': h += jarCard() + rewardsCard(); break;
+    case 'rewards': h += jarCard() + rewardsCard() + `<div class="section-title">Звания и достижения</div>` + achView(); break;
     case 'contract': h += forfeitCard() + contractCard(); break;
     case 'rem': h += remindersCard(); break;
     case 'account': h += accountCard(); break;
@@ -984,7 +856,13 @@ function finishOnboarding() {
 const _segPick = A.segPick;
 Object.assign(A, {
   tab: d => { if (d.tab === 'diary' && UI.tab !== 'diary') DIARY = null; UI.tab = d.tab; if (d.tab === 'more') UI.moreSub = null; if (d.tab === 'food') UI.foodSub = null; saveUI(); render(); window.scrollTo(0, 0); },
-  goto: d => { const map = { jar: 'rewards', rem: 'rem', contract: 'contract', view: 'profiles', data: 'data' }; if (d.tab === 'diary' && UI.tab !== 'diary') DIARY = null; UI.tab = d.tab; if (d.tab === 'more') UI.moreSub = d.sub || map[d.anchor] || null; saveUI(); render(); window.scrollTo(0, 0); },
+  goto: d => {
+    const map = { jar: 'rewards', rem: 'rem', contract: 'contract', view: 'profiles', data: 'data' }; if (d.tab === 'diary' && UI.tab !== 'diary') DIARY = null; UI.tab = d.tab;
+    if (d.tab === 'more') UI.moreSub = d.sub || map[d.anchor] || null;
+    if (d.tab === 'train' && d.sub) UI.trainSub = d.sub;
+    if (d.tab === 'diary' && d.sub) UI.diarySub = d.sub;
+    saveUI(); render(); window.scrollTo(0, 0);
+  },
   gotoReminders: () => A.goto({ tab: 'more', sub: 'rem' }),
   gotoContract: () => A.goto({ tab: 'more', sub: 'contract' }),
   gotoEnv: () => { ENV_EDIT = false; A.goto({ tab: 'more', sub: 'place' }); },
@@ -992,7 +870,6 @@ Object.assign(A, {
   moreSub: d => { ENV_EDIT = false; UI.moreSub = d.v; saveUI(); render(); window.scrollTo(0, 0); },
   moreBack: () => { UI.moreSub = null; saveUI(); render(); window.scrollTo(0, 0); },
   help: d => openHelp(d.topic),
-  cmp: d => { UI.cmp = d.v; saveUI(); render(); },
   startToggle: () => { UI.startOpen = !UI.startOpen; saveUI(); render(); },
   showWorkout: () => { UI.showWorkout = today(); render(); },
   openPlan: d => openPlan(d && d.v),
@@ -1003,31 +880,48 @@ Object.assign(A, {
     _segPick(d, el);
     if (d.group === 'mw-kind') { const c = $('#mw-custom'); if (c) c.style.display = d.v === 'custom' ? '' : 'none'; }
     if (d.group === 'tk-type') { const c = $('#tk-num'); if (c) c.style.display = d.v === 'num' ? '' : 'none'; }
-    if (d.group === 'mw-who') mwPreview();      // черновик помнит и «кто»
+    if (d.group === 'mw-who') { const b = $('#mw-whobox'); if (b) b.hidden = true; $('#mw-whop')?.setAttribute('aria-expanded', 'false'); mwPreview(); }      // черновик помнит и «кто»
   },
-  dayMood: d => { const t = diaryDate(), cur = dayRec(UI.logPid, t).mood; setDay(UI.logPid, t, { mood: cur === +d.v ? null : +d.v }); save(); render(); },
-  wAdj: d => {
-    const t = diaryDate(), cur = parseFloat(dayRec(UI.logPid, t).weight) || lastWeight(UI.logPid, addDays(t, -1));
-    if (!cur) { toast('Сначала введите вес'); return; }
-    const v = Math.round((cur + (+d.v)) * 10) / 10; setWeight(UI.logPid, t, v); save(); render(); weightToast(UI.logPid, v);
+  /* окно записи: «кто» / «когда» раскрываются по нажатию на таблетку */
+  mwPill: d => {
+    for (const [k, box, pill] of [['who', '#mw-whobox', '#mw-whop'], ['date', '#mw-datebox', '#mw-datep']]) {
+      const b = $(box), p = $(pill); if (!b) continue;
+      const open = k === d.v ? b.hidden : false;
+      b.hidden = !open; if (p) p.setAttribute('aria-expanded', String(open));
+    }
+  },
+  mwTile: d => mwAddKnown(d.n),
+  mwStep: (d, el) => {
+    const r = el.closest('.mwrow'), i = r && $('.mw-v', r); if (!i) return;
+    const st = UNIT_STEP[($('.mw-u', r) || {}).value] || 1, cur = NUMF(i.value) ?? NUMF(i.placeholder) ?? 0;
+    const v = Math.max(0, +d.v > 0 ? Math.floor(cur / st + 1e-9) * st + st : Math.ceil(cur / st - 1e-9) * st - st);
+    i.value = String(Math.round(v * 10) / 10).replace('.', ','); mwPreview();
+  },
+  mwRepAll: (d, el) => { const b = el.closest('.reps'); if (b) b.classList.add('all'); el.remove(); },
+  /* после записи — «Сохранить как мою»: набор попадёт в «Повторить» */
+  tplFromLast: (d, el) => {
+    const o = LAST_OWN; if (!o) return;
+    const tp = ownTplSave(o); LAST_OWN = null;
+    const tt = el && el.closest('.toast'); if (tt) tt.remove();
+    if (!tp) { toast('Шаблон не сохранён: нужен список упражнений'); return; }
+    track('mwKeep'); save(); render();
+    toast(`⭐ «${tp.name}» — в «Моих тренировках»: в следующий раз одним нажатием`, 4000);
   },
   delSession: d => { const s = S.sessions.find(x => x.id === d.id); if (!s) return; const u = undoPoint(); deleteSession(d.id); render(); toastUndo(`🗑 Удалено: «${s.custom || KINDS[s.kind].name}» (+${s.points}). Очки пересчитаны`, u); },
   editSession: d => openManualWorkout(d.id),
   foodEdit: () => { FOOD_EDIT = !FOOD_EDIT; render(); },
-  foodWeekGo: d => {
-    DIARY = d.ws && d.ws < weekStart(today()) ? addDays(d.ws, 6) : null; FOOD_EDIT = false;
-    UI.tab = 'diary'; saveUI(); render();
-    setTimeout(() => { const el = $('#fweek'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); const ta = $('textarea', el); if (ta) ta.focus({ preventScroll: true }); } }, 60);
-  },
   foodAdd: () => { const v = (($('#food-new') || {}).value || '').trim().slice(0, 50); if (!v) { toast('Напиши правило'); return; } foodRulesEdit(l => l.push({ id: 'f' + uid(), icon: '🍽', name: v, hint: '' })); toast('🍽 Правило добавлено'); },
   foodIdea: d => { const x = FOOD_IDEAS[+d.i]; if (x) foodRulesEdit(l => l.push({ id: 'f' + uid(), ...x })); },
   foodDel: d => { const u = undoPoint(), n0 = foodRules().length; foodRulesEdit(l => { if (l.length <= 1) { toast('Нужно хотя бы одно правило'); return; } const i = l.findIndex(f => f.id === d.id); if (i >= 0) l.splice(i, 1); }); if (foodRules().length < n0) toastUndo('🗑 Правило удалено', u); },
   foodReset: () => { if (!confirm('Вернуть 4 стандартных правила еды?')) return; freezeFood(); S.household.foodRules = null; S.household.updated = Date.now(); save(); render(); },
   /* главная: быстрые отметки челленджа недели */
-  chStep: d => { const u = undoPoint(), t = today(), cur = dayRec(d.pid, t).stepper || 0; setDay(d.pid, t, { stepper: cur + (+d.v || 10) }); save(); render(); const cs = challengeState(weekStart(t)); toastUndo(`📺 ${prof(d.pid).name}: +${d.v} мин степпера · за неделю ${cs.per ? cs.per[d.pid] : ''} из ${cs.c.target}`, u); },
-  chFood: d => { const t = today(), f = { ...(dayRec(d.pid, t).food || {}) }; f[d.k] = !f[d.k]; setDay(d.pid, t, { food: f }); save(); render(); },
-  logDay: d => { DIARY = null; openManualWorkout(null, d.who, d.d, { keepDate: !!d.d, keepWho: !!d.who }); },
-  /* «Мои тренировки»: с главной — окно записи уже заполненным; в окне — подставить; удалить шаблон */
+  chStep: d => {
+    const u = undoPoint(), t = today(), cur = dayRec(d.pid, t).stepper || 0; setDay(d.pid, t, { stepper: cur + (+d.v || 10) }); save(); render(); weekInfoRefresh();
+    const cs = challengeState(weekStart(t)), ch = /stepper/.test(cs.c.id) && cs.per ? ` · челлендж: ${Math.min(cs.per[d.pid], cs.c.target)} из ${cs.c.target}` : '';
+    toastUndo(`📺 ${prof(d.pid).name}: +${d.v} мин степпера · сегодня ${cur + (+d.v || 10)}${ch}`, u);
+  },
+  chFood: d => { const t = today(), f = { ...(dayRec(d.pid, t).food || {}) }; f[d.k] = !f[d.k]; setDay(d.pid, t, { food: f }); save(); render(); weekInfoRefresh(); },
+  /* «Мои тренировки»: из «Тренировки → Мои» — окно записи уже заполненным; в окне — подставить; удалить шаблон */
   tplLog: d => { DIARY = null; if (UI.who !== 'both') UI.logPid = UI.who; openManualWorkout(null, UI.who, null, { noDraft: true }); A.mwTpl(d); },
   mwTpl: d => {
     const t = ownTplList().find(x => x.id === d.id), box = $('#mw-items'); if (!t || !box) return;
@@ -1035,6 +929,7 @@ Object.assign(A, {
     box.innerHTML = t.items.map(mwRow).join('');
     const m = $('#mw-min'), nm = $('#mw-name'); if (m) m.value = t.min || ''; if (nm) nm.value = t.name;
     mwTplRefresh(); mwPreview();
+    const tpb = $('#mw-tplbox'); if (tpb) tpb.scrollIntoView({ block: 'nearest' });
   },
   tplDel: d => {
     const u = undoPoint(), t = ownTplDelete(d.id); if (!t) return;
@@ -1071,24 +966,12 @@ Object.assign(A, {
     MW_EDIT = null; closeModal(); render();
     toastUndo(`🗑 Удалено: «${sessTitle(s)}»${mate ? ' у обоих' : ''}. Очки пересчитаны`, u);
   },
-  wkNav: d => { UI.wkOff = Math.min(0, (UI.wkOff || 0) + (+d.v || 0)); UI.wkDay = null; render(); const w = $('#week'); if (w) w.scrollIntoView({ block: 'nearest' }); },
-  wkDay: d => { UI.wkDay = d.v && UI.wkDay !== d.v ? d.v : null; render(); const w = $('#week'); if (w) w.scrollIntoView({ block: 'nearest' }); },
-  quickLog: d => {
-    DIARY = null;
-    const who = d.who || UI.who; if (who !== 'both' && PIDS.includes(who)) UI.logPid = who;
-    openManualWorkout(null, who, d.d || today(), { keepDate: !!d.d });
-    A.mwQuick({ n: d.n, u: d.u });
-  },
-  mwQuick: d => {
-    const box = $('#mw-items'); if (!box) return;
-    let r = $$('#mw-items .mwrow').find(x => !$('.mw-n', x).value.trim());
-    if (!r) { box.insertAdjacentHTML('beforeend', mwRow()); r = $$('#mw-items .mwrow').pop(); }
-    $('.mw-n', r).value = d.n; $('.mw-u', r).value = d.u || 'раз';
-    const nm = $('#mw-name'), named = $$('#mw-items .mwrow').filter(x => $('.mw-n', x).value.trim()).length;
-    if (nm && !nm.value.trim() && QUICK_NAMED.includes(d.n) && named === 1) { nm.value = d.n; nm.dataset.auto = d.n; }   // одна активность — она и название
-    else if (nm && named > 1 && nm.dataset.auto && nm.value === nm.dataset.auto) { nm.value = ''; delete nm.dataset.auto; }   // добавили ещё — это уже тренировка, не «Степпер»
-    $('.mw-v', r).focus(); mwPreview();
-  },
+  /* главная: календарь месяца, окно дня, окно «Неделя» */
+  calNav: d => { UI.calM = d.v; saveUI(); render(); },
+  dayOpen: d => openDayEdit(d.d),
+  weekInfo: () => openWeekInfo(),
+  wkGo: d => { closeModal(true); A.goto(d); },
+  mwQuick: d => mwAddKnown(d.n, d.u, d.v),
   manualWorkout: () => openManualWorkout(),
   mwIdea: d => {
     const n = $('#mw-name'); if (n) n.value = d.v === 'Своя тренировка' ? '' : d.v;
@@ -1098,13 +981,18 @@ Object.assign(A, {
       $('.mw-n', r).value = 'Степпер'; $('.mw-u', r).value = 'мин'; $('.mw-v', r).focus();
     }
   },
-  mwAddRow: () => { $('#mw-items').insertAdjacentHTML('beforeend', mwRow()); const r = $$('#mw-items .mwrow').pop(); if (r) $('.mw-n', r).focus(); mwPreview(); },
+  mwAddRow: () => {
+    let r = $$('#mw-items .mwrow.own').find(x => !$('.mw-n', x).value.trim());       // пустая своя строка уже есть — в неё
+    if (!r) { $('#mw-items').insertAdjacentHTML('beforeend', mwRow()); r = $$('#mw-items .mwrow').pop(); }
+    mwPreview(); if (r) $('.mw-n', r).focus();
+  },
   mwDelRow: (d, el) => { const r = el.closest('.mwrow'); if (r) r.remove(); mwPreview(); },
   mwDate: (d, el) => {
     const i = $('#mw-date'); if (!i) return;
     $$('#mw-dsel button').forEach(b => b.setAttribute('aria-pressed', b === el));
     if (d.v === 'other') { i.style.display = ''; i.focus(); try { if (i.showPicker) i.showPicker(); } catch (e) { /* не везде есть */ } return; }
     i.value = d.v === 'yday' ? addDays(today(), -1) : today(); i.style.display = 'none';
+    const b = $('#mw-datebox'); if (b) b.hidden = true; $('#mw-datep')?.setAttribute('aria-expanded', 'false');
     mwPreview();
   },
   /* тренировка из приложения без таймера — записать сразу */
@@ -1115,6 +1003,12 @@ Object.assign(A, {
     mwDraftClear(); MW_EDIT = null; closeModal(); render(); toastUndo(`💪 Записано: ${KINDS[d.k].name} +${recs[0].points}${date === today() ? '' : ' · за ' + fmtDLong(date)}`, u);
   },
   skipWhy: d => openSkipWhy(d.d, d.who),
+  /* из окна пропуска за сегодня — Минимум под таймер вместо пропуска */
+  skMin: () => {
+    const who = ($('#sk-who') || {}).dataset?.value || 'both';
+    SKIP = null; closeModal(true); UI.who = who === 'both' || PIDS.includes(who) ? who : 'both'; UI.level = 'min'; saveUI();
+    A.start({ kind: 'min' });
+  },
   skipPick: (d, el) => { if (SKIP) SKIP.r = d.v; $$('#sk-r button').forEach(b => b.setAttribute('aria-pressed', b === el)); },
   skDate: (d, el) => {
     if (d.v !== 'other') { skipReopen(d.v === 'yday' ? addDays(today(), -1) : today()); return; }
@@ -1151,7 +1045,8 @@ Object.assign(A, {
     $('#mw-items').innerHTML = (s.items || []).map(mwRow).join('');
     $('#mw-name').value = s.custom && s.custom !== 'Своя тренировка' ? s.custom : '';
     $('#mw-min').value = Math.round((s.dur || 0) / 60) || '';
-    toast('↺ Подставил прошлую — поправьте цифры'); mwPreview();
+    MW_TPL = null; mwTplRefresh();
+    toast('↺ Подставил прошлую — поправь цифры, если было иначе'); mwPreview();
   },
   manualSave: () => {
     const ed = MW_EDIT ? S.sessions.find(s => s.id === MW_EDIT) : null, u = undoPoint();
@@ -1179,8 +1074,10 @@ Object.assign(A, {
       if (ed) { deleteSession(ed.id, true); if (mate) deleteSession(mate.id, true); }
       const r0 = logOwnWorkout({ pids, date, min: mins, items, name: name || (tp ? tp.name : ''), note, joint: ed ? !!ed.joint : undefined })[0];   // правка записи «вдвоём» не отнимает очко
       MW_EDIT = null; closeModal(); render();
-      const tmsg = !keep ? '' : tp ? ` · «${tp.name}» теперь кнопкой на главной` : ' · шаблон не сохранён: нужен список упражнений';
-      toastUndo(`${r0.kind === 'micro' ? '📓 Записано в блокнот — для очков нужно от 4 минут' : `💪 ${r0.custom} · ${mins} мин = ${KINDS[r0.kind].name} +${r0.points}`}${when}${est ? ` · минуты посчитал примерно (${mins}), поправить — ✏️` : ''}${tmsg}`, u, 7000);
+      const tmsg = !keep ? '' : tp ? ` · «${tp.name}» — в «Повторить»` : ' · шаблон не сохранён: нужен список упражнений';
+      /* новый набор без шаблона — в тосте «Сохранить как мою»: в следующий раз одним нажатием */
+      LAST_OWN = !ed && !keep && !tp0 && items.length ? { name, items, min: est ? null : mins } : null;
+      toastUndo(`${r0.kind === 'micro' ? '📓 Записано в блокнот — для очков нужно от 4 минут' : `💪 ${r0.custom} · ${mins} мин = ${KINDS[r0.kind].name} +${r0.points}`}${when}${est ? ` · минуты посчитал примерно (${mins})` : ''}${tmsg}`, u, LAST_OWN ? 8000 : 7000, LAST_OWN ? { act: 'tplFromLast', label: 'Сохранить как мою' } : null);
       return;
     }
     const recs = recordSessions({ kind, planned: kind, pids, date, dur: planDuration(kind, pids), joint: pids.length > 1, manual: true });
@@ -1231,6 +1128,8 @@ Object.assign(C, {
     const u = undoPoint(); setDay(d.pid, t, { [d.k]: v == null ? null : Math.round(v) }); save(); render();
     if (d.k === 'stepper' && v) toastUndo(`📺 ${prof(d.pid).name}: степпер ${Math.round(v)} мин сегодня${v >= 10 ? ' — день засчитан' : ''}`, u);
   },
+  /* «Ещё → Напоминания»: «Итог вчера» утром — вкл/выкл (сервер не шлёт при 'off') */
+  remRecap: (d, el) => { S.household.reminders.recap = el.checked ? '09:00' : 'off'; S.household.updated = Date.now(); save(); render(); },
   jarOn: (d, el) => {
     S.household.jar = S.household.jar || {}; S.household.jar.on = !!el.checked; S.household.updated = Date.now(); save();
     if ($('#modal .onb-step')) openOnboarding(ONB); else render();
@@ -1242,18 +1141,5 @@ Object.assign(C, {
     if (/планк|вис|стойк/i.test(el.value)) u.value = 'сек';
     else if (/степпер|ходьб|прогул|велос|бег|плава|танц|йог|растяж|зарядк|скакалк/i.test(el.value)) u.value = 'мин';
   },
-  foodNote: (d, el) => { setDay(UI.logPid, diaryDate(), { foodNote: el.value.trim().slice(0, 300) || null }); save(); },
-  foodWeek: (d, el) => {
-    const v = el.value.trim().slice(0, 800), w = (S.foodWeek = S.foodWeek || {})[d.ws] = S.foodWeek[d.ws] || {};
-    if (v) w[UI.logPid] = v; else delete w[UI.logPid];
-    save(); if (v) toast('📝 Неделя записана — попадёт в отчёт для ИИ');
-  },
-  trk: (d, el) => {
-    const t = diaryDate(), r = dayRec(UI.logPid, t), tr = { ...(r.tr || {}) };
-    tr[d.id] = d.type === 'num' ? NUMF(el.value) : el.checked;
-    if (tr[d.id] == null || tr[d.id] === false) delete tr[d.id];
-    setDay(UI.logPid, t, { tr }); save(); render();
-  },
-  dayNote: (d, el) => { setDay(UI.logPid, diaryDate(), { note: el.value.trim().slice(0, 500) }); save(); },
   preset: (d, el) => { if (el.checked) { const ws = weekStart(today()); if (S.weeks) delete S.weeks[ws]; applyPreset(el.value); } }
 });

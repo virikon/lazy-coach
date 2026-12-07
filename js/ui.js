@@ -12,15 +12,21 @@ const whoPids = () => UI.who === 'both' ? [...PIDS] : [UI.who];
 const MOODS = ['плохо', 'так себе', 'норм', 'хорошо', 'отлично'];
 const moodBtns = (act, cur, attrs = '') => MOODS.map((w, i) => `<button aria-pressed="${cur === i + 1}" data-act="${act}" ${attrs} data-v="${i + 1}" aria-label="Настроение ${i + 1} из 5 — ${w}"><b>${i + 1}</b><small>${w}</small></button>`).join('');
 
-const TABS = [['today', 'Сегодня'], ['diary', 'Дневник'], ['food', 'Еда'], ['progress', 'Прогресс'], ['program', 'Программа'], ['links', 'Закладки'], ['more', 'Ещё']];
+const TABS = [['today', 'Сегодня'], ['food', 'Еда'], ['diary', 'Дневник'], ['train', 'Тренировки'], ['more', 'Ещё']];
+/* Старые вкладки (сохранённые в UI, ссылки, демо-параметры) → куда они переехали */
+const TAB_MOVED = { progress: ['diary', 'diarySub', 'results'], program: ['train', 'trainSub', 'program'], links: ['train', 'trainSub', 'video'], guide: ['more', 'moreSub', 'course'] };
+function tabFix() {
+  const m = TAB_MOVED[UI.tab]; if (m) { UI.tab = m[0]; UI[m[1]] = m[2]; }
+  if (!TABS.some(([id]) => id === UI.tab)) UI.tab = 'today';
+}
 
 /* ============================ общие куски ============================ */
 /* Эмодзи в начале сообщения становится иконкой, остальные эмодзи убираются */
 function toast(msg, ms = 2800, action) {
   const w = $('#toasts'); const el = document.createElement('div');
-  const { e, rest } = leadEmo(msg), n = emoName(e);
-  el.className = 'toast' + (n ? '' : ' plain') + (action ? ' has-act' : '');
-  el.innerHTML = `${n ? ico(n) : ''}<span>${esc(stripEmo(rest))}</span>${action ? `<button class="toast-act" data-act="${action.act}">${esc(action.label)}</button>` : ''}`;
+  const { e, rest } = leadEmo(msg), n = emoName(e), acts = (Array.isArray(action) ? action : [action]).filter(Boolean);
+  el.className = 'toast' + (n ? '' : ' plain') + (acts.length ? ' has-act' : '') + (acts.length > 1 ? ' acts2' : '');
+  el.innerHTML = `${n ? ico(n) : ''}<span>${esc(stripEmo(rest))}</span>${acts.length ? `<span class="toast-acts">${acts.map(a => `<button class="toast-act" data-act="${a.act}">${esc(a.label)}</button>`).join('')}</span>` : ''}`;
   w.appendChild(el);
   setTimeout(() => el.remove(), ms);
   return el;
@@ -31,10 +37,10 @@ function toast(msg, ms = 2800, action) {
    со второго телефона, снимок устарел — тогда не отменяем, чтобы не стереть чужое. */
 let UNDO = null;
 const undoPoint = () => ({ s: JSON.stringify(S), gen: SYNC.gen || 0 });
-function toastUndo(msg, snap, ms = 6000) {
+function toastUndo(msg, snap, ms = 6000, extra) {
   if (UNDO && UNDO.el) UNDO.el.remove();
   UNDO = { ...snap, until: Date.now() + ms };
-  UNDO.el = toast(msg, ms, { act: 'undo', label: 'Отменить' });
+  UNDO.el = toast(msg, ms, [{ act: 'undo', label: 'Отменить' }, extra]);
 }
 const THEME_BG = { light: '#eef0f7', dark: '#0a0c12' };
 function applyTheme() {
@@ -67,8 +73,8 @@ function render() {
     return;
   }
   RENDER_WAIT = false;
-  if (UI.tab === 'guide') { UI.tab = 'more'; UI.moreSub = 'course'; }
-  const fn = { today: renderToday, diary: renderDiary, food: renderFood, progress: renderProgress, program: renderProgram, links: renderLinks, more: renderMore }[UI.tab] || renderToday;
+  tabFix();
+  const fn = { today: renderToday, food: renderFood, diary: renderDiary, train: renderTrain, more: renderMore }[UI.tab] || renderToday;
   $('#view').innerHTML = fn();
   $$('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === UI.tab ? 'page' : 'false'));
   bindCharts();
@@ -82,181 +88,14 @@ function renderTabbar() {
 /* Дневник можно листать назад, чтобы дописать пропущенный день */
 let DIARY = null;
 const diaryDate = () => (DIARY && DIARY < today()) ? DIARY : today();
-/* ---------------------------- Прогресс ---------------------------- */
-function tile(label, val, delta, cls) {
-  return `<div class="tile"><div class="lbl">${label}</div><div class="val">${val}</div>${delta ? `<div class="delta ${cls || 'neutral'}">${delta}</div>` : ''}</div>`;
-}
-function tilesCard(pid) {
-  const ss = S.sessions.filter(s => s.pid === pid && RANK[s.kind]);
-  const mins = Math.round(S.sessions.filter(s => s.pid === pid).reduce((a, s) => a + (s.dur || 0), 0) / 60);
-  const tr = weightTrend(pid), ms = measuresOf(pid), ts = testsOf(pid), mo = moodStats(pid);
-  const w = firstLast(ms, 'waist'), nk = firstLast(ms, 'neck'), pu = firstLast(ts, 'pushups'), pl = firstLast(ts, 'plank'), sq = firstLast(ts, 'squats');
-  const dcls = (d, upGood) => Math.abs(d) < 1e-9 ? 'neutral' : (d > 0) === upGood ? 'up-good' : 'bad';
-  let h = '<div class="tiles">';
-  h += tile('Тренировок', ss.length, `${mins} мин всего`);
-  h += tile('Цепочка', `${ico('flame')}${streak(pid)}`, `лучшая: ${bestStreak(pid)}`);
-  h += tr && tr.n >= 3 ? tile('Вес, среднее 7 дн.', `${fmtNum(tr.nowAvg)} кг`, `${fmtSigned(tr.deltaTotal)} кг со старта`, dcls(tr.deltaTotal, false)) : tile('Вес, среднее 7 дн.', '—', 'взвешивайтесь по утрам');
-  h += w && w.n >= 2 ? tile('Талия', `${fmtNum(w.last)} см`, `${fmtSigned(w.last - w.first)} см со старта`, dcls(w.last - w.first, false)) : tile('Талия', w ? `${fmtNum(w.last)} см` : '—', 'замер раз в неделю');
-  h += pu && pu.n >= 2 ? tile('Отжимания, макс.', pu.last, `${fmtSigned(pu.last - pu.first, 0)} со старта`, dcls(pu.last - pu.first, true)) : tile('Отжимания, макс.', pu ? pu.last : '—', 'тест раз в 2 недели');
-  h += pl && pl.n >= 2 ? tile('Планка', `${pl.last} с`, `${fmtSigned(pl.last - pl.first, 0)} с со старта`, dcls(pl.last - pl.first, true)) : tile('Планка', pl ? `${pl.last} с` : '—', 'тест раз в 2 недели');
-  h += sq && sq.n >= 2 ? tile('Приседания за 60 с', sq.last, `${fmtSigned(sq.last - sq.first, 0)} со старта`, dcls(sq.last - sq.first, true)) : tile('Приседания за 60 с', sq ? sq.last : '—', 'тест раз в 2 недели');
-  h += nk && nk.n >= 2 ? tile('Шея, боль 0–10', nk.last, `${fmtSigned(nk.last - nk.first, 0)} со старта`, dcls(nk.last - nk.first, false)) : tile('Шея, боль 0–10', nk ? nk.last : '—', 'оценка раз в неделю');
-  h += '</div>';
-  if (mo.n) h += `<div class="note good" style="margin-top:10px;margin-bottom:0"><span class="ic">${ico('smile')}</span><div>Настроение до → после тренировки: <b>${fmtNum(mo.before)} → ${fmtNum(mo.after)}</b> из 5. Лучше или так же — в ${Math.round(mo.better * 100)}% случаев.</div></div>`;
-  return `<div class="card"><h2>${hic('trendup')}Что уже изменилось</h2>${h}</div>`;
-}
 
-function weightCard(pid) {
-  const ws = weights(pid).filter(x => daysBetween(x.d, today()) <= 120);
-  const p = prof(pid);
-  if (ws.length < 2) return `<div class="card"><h2>${hic('scale')}Вес</h2><p class="muted small">Взвешивайтесь каждое утро и записывайте во вкладке «Дневник». После 2–3 записей здесь появится график со средней линией и коридором нормального темпа.</p></div>`;
-  const all = weights(pid);
-  const line = ws.map(x => ({ d: x.d, y: avg7(x.d, all) }));
-  const tr = weightTrend(pid);
-  const base = tr.firstAvg, d0 = all[0].d, dEnd = ws[ws.length - 1].d;
-  const band = [];
-  for (let d = ws[0].d; d <= dEnd; d = addDays(d, Math.max(1, Math.floor(daysBetween(ws[0].d, dEnd) / 20) || 1))) {
-    const wk = daysBetween(d0, d) / 7; band.push({ d, lo: base * (1 - 0.01 * wk), hi: base * (1 - 0.0025 * wk) });
-  }
-  const wkE = daysBetween(d0, dEnd) / 7; band.push({ d: dEnd, lo: base * (1 - 0.01 * wkE), hi: base * (1 - 0.0025 * wkE) });
-  const tip = ws.map((x, i) => ({ d: x.d, html: `${fmtD(x.d)}: <b>${fmtNum(x.w)}</b> кг · среднее ${fmtNum(line[i].y)}` }));
-  const chart = lineChart('w-' + pid, { dots: ws.map(x => ({ d: x.d, y: x.w })), line, band, color: `var(--${pid})`, tip, label: 'Вес по дням и 7-дневное среднее' });
-  const lastLo = band[band.length - 1].lo, lastHi = band[band.length - 1].hi, now = tr.nowAvg;
-  const verdict = tr.span < 10 ? 'Пока мало данных — первые 2 недели вес гуляет из-за воды. Это нормально.'
-    : now < lastLo ? 'Средний вес ниже коридора — быстро. Следите, чтобы хватало белка и сил.'
-    : now <= lastHi ? `<span style="color:var(--good-ink)">${ico('checkc', 'in')}</span> Средний вес в коридоре нормального темпа. Всё идёт как надо.`
-    : 'Средний вес выше коридора. Проверьте 4 правила еды: чаще всего виноваты напитки и вечерние перекусы.';
-  return `<div class="card"><div class="card-head"><h2>${hic('scale')}Вес</h2><span class="tiny">${p.goalWeight ? `цель ${fmtNum(+p.goalWeight)} кг` : ''}</span></div>${chart}
-    <div class="legend"><span><i style="background:var(--${pid});opacity:.4;border-radius:50%"></i>взвешивание</span><span><i class="line" style="background:var(--${pid})"></i>среднее за 7 дней</span><span><i style="background:var(--good);opacity:.25"></i>нормальный темп (−0,25…−1% в неделю)</span></div>
-    <p class="small" style="margin-bottom:0">${verdict}</p></div>`;
-}
 
 /* Показатели для графика «Результаты»: src m — замеры (чек-ин), t — тесты силы. good: 'down' — лучше, когда меньше */
-const METRICS = [
-  { id: 'waist', name: 'Талия', unit: 'см', src: 'm', good: 'down' },
-  { id: 'hips', name: 'Бёдра', unit: 'см', src: 'm', good: 'down' },
-  { id: 'chest', name: 'Грудь', unit: 'см', src: 'm', sex: 'm', good: '' },
-  { id: 'thigh', name: 'Бедро', unit: 'см', src: 'm', sex: 'f', good: 'down' },
-  { id: 'neck', name: 'Шея, боль', unit: 'из 10', src: 'm', good: 'down', dec: 0 },
-  { id: 'energy', name: 'Энергия', unit: 'из 5', src: 'm', good: 'up', dec: 0 },
-  { id: 'pushups', name: 'Отжимания', unit: 'раз', src: 't', good: 'up', dec: 0 },
-  { id: 'plank', name: 'Планка', unit: 'сек', src: 't', good: 'up', dec: 0 },
-  { id: 'squats', name: 'Приседания за 60 с', unit: 'раз', src: 't', good: 'up', dec: 0 }
-];
-function metricsCard(pid) {
-  const p = prof(pid), list = METRICS.filter(m => !m.sex || m.sex === p.sex);
-  const cur = list.find(m => m.id === UI.metric) || list[0];
-  const chips = list.map(m => `<button class="chip ${m.id === cur.id ? 'on' : ''}" data-act="metric" data-v="${m.id}">${esc(m.name)}</button>`).join('');
-  const recs = (cur.src === 't' ? testsOf(pid) : measuresOf(pid)).filter(x => x[cur.id] != null && x[cur.id] !== '');
-  const dec = cur.dec ?? 1, val = x => fmtNum(+x[cur.id], dec);
-  let body;
-  if (!recs.length) body = `<p class="muted small">Пока нет данных. ${cur.src === 't' ? 'Пройдите тест силы — раз в 2 недели.' : 'Сделайте замеры — раз в неделю.'}</p><button class="btn small ghost" data-act="${cur.src === 't' ? 'openTest' : 'openCheckin'}">${cur.src === 't' ? `${ico('gauge')} Тест силы` : `${ico('ruler')} Замеры`}</button>`;
-  else {
-    const first = recs[0], last = recs[recs.length - 1], d = +last[cur.id] - +first[cur.id];
-    const cls = !cur.good || Math.abs(d) < 1e-9 ? 'neutral' : (d < 0) === (cur.good === 'down') ? 'up-good' : 'bad';
-    const pts_ = recs.map(x => ({ d: x.date, y: +x[cur.id] }));
-    const tip = recs.map(x => ({ d: x.date, html: `${fmtD(x.date)}: <b>${val(x)}</b> ${cur.unit}` }));
-    body = (recs.length >= 2 ? lineChart(`mx-${pid}-${cur.id}`, { dots: pts_, line: pts_, color: `var(--${pid})`, tip, minPad: dec ? 1 : 2, label: cur.name }) : '')
-      + `<div class="mxsum"><div><span class="tiny">старт · ${fmtD(first.date)}</span><b>${val(first)} ${cur.unit}</b></div><div class="arrow">→</div><div><span class="tiny">сейчас · ${fmtD(last.date)}</span><b>${val(last)} ${cur.unit}</b></div><div class="delta ${cls}">${recs.length > 1 ? fmtSigned(d, dec) : '—'}</div></div>`
-      + `<div class="tbl-wrap"><table class="tbl"><tr><th>Дата</th><th>${esc(cur.name)}</th><th>к прошлому</th><th></th></tr>${recs.slice().reverse().map((x, i, arr) => {
-        const prev = arr[i + 1], dd = prev ? +x[cur.id] - +prev[cur.id] : null;
-        return `<tr><td>${fmtD(x.date)}</td><td><b>${val(x)}</b></td><td class="tiny">${dd == null ? 'старт' : fmtSigned(dd, dec)}</td><td><button class="iconbtn sm" data-act="${cur.src === 't' ? 'editTest' : 'editMeasure'}" data-id="${esc(x.id)}" aria-label="Изменить">${ico('edit')}</button></td></tr>`;
-      }).join('')}</table></div>`;
-  }
-  return `<div class="card"><div class="card-head"><h2>${hic('chart')}Результаты</h2><span class="tiny">история и график</span></div><div class="chips">${chips}</div>${body}</div>`;
-}
 
-function heatCard(pid) {
-  const t = today();
-  const weeks = clamp(Math.floor(daysBetween(weekStart(prof(pid).start), weekStart(t)) / 7) + 1, 4, 10);
-  const ws0 = addDays(weekStart(t), -7 * (weeks - 1));
-  let g = `<div class="heat" style="--pc:var(--${pid})"><div></div>` + ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map(d => `<div class="h">${d}</div>`).join('');
-  let doneDays = 0, total = 0;
-  for (let w = 0; w < weeks; w++) {
-    const ws = addDays(ws0, 7 * w);
-    g += `<div class="wk">${fmtD(ws)}</div>`;
-    for (let i = 0; i < 7; i++) {
-      const d = addDays(ws, i), st = dayStatus(pid, d);
-      let cls = st, txt = '', ttl = '';
-      if (st === 'done') { const lv = dayLevel(pid, d); cls = 'l' + Math.min(3, lv); ttl = ['', 'Минимум / Шея / степпер', 'Короткая / тест', 'Полная'][lv]; }
-      else if (st === 'joker') { txt = ico('card'); ttl = 'джокер'; }
-      else if (st === 'pause') { txt = ico('thermo'); ttl = 'больничный'; }
-      else if (st === 'miss') { txt = ico('x'); ttl = 'пропуск'; }
-      else if (st === 'today') ttl = 'сегодня';
-      if (d === t) cls += ' today';
-      if (daysBetween(d, t) < 30 && daysBetween(d, t) >= 0 && st !== 'before') { total++; if (st === 'done') doneDays++; }
-      g += `<div class="c ${cls}" title="${fmtD(d)}${ttl ? ': ' + ttl : ''}">${txt}</div>`;
-    }
-  }
-  g += '</div>';
-  return `<div class="card"><div class="card-head"><h2>${hic('calendar')}Календарь</h2><span class="tiny">за 30 дней: ${doneDays} из ${total}</span></div>${g}
-   <div class="legend"><span><i style="background:var(--${pid});opacity:.32"></i>Минимум</span><span><i style="background:var(--${pid});opacity:.64"></i>Короткая</span><span><i style="background:var(--${pid})"></i>Полная</span><span>${ico('card')}джокер</span><span>${ico('thermo')}больничный</span><span style="color:var(--bad)">${ico('x')}<span>пропуск</span></span></div></div>`;
-}
-
-/* Сколько минут в неделю уходит на тренировки (по записям, включая свои из блокнота) */
-function minutesCard(pid) {
-  const t = today(), n = 8, cw = weekStart(t), W = 340, H = 128, T = 18, B = 22;
-  const weeks = Array.from({ length: n }, (_, i) => addDays(cw, -7 * (n - 1 - i))).filter(ws => addDays(ws, 6) >= weekStart(prof(pid).start)), bw = W / Math.max(weeks.length, 4);
-  const vals = weeks.map(ws => weekMinutes(pid, ws)), mx = Math.max(30, ...vals);
-  const from = weeks[0] || cw, ss = S.sessions.filter(s => s.pid === pid && s.date >= from && (s.dur || 0) >= 60);
-  const avg = ss.length ? Math.round(ss.reduce((a, s) => a + s.dur, 0) / ss.length / 60) : 0, longest = ss.reduce((a, s) => Math.max(a, Math.round(s.dur / 60)), 0);
-  const prevFull = vals.length >= 2 ? vals[vals.length - 2] : null;
-  const bars = weeks.map((ws, i) => {
-    const v = vals[i], h = Math.round(v / mx * (H - T - B)), x = i * bw + bw * 0.18, w = bw * 0.64, y = H - B - h;
-    return `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${Math.max(h, v ? 2 : 0)}" rx="5" fill="var(--${pid})" opacity="${ws === cw ? 0.45 : 0.92}"/>`
-      + `<text x="${(x + w / 2).toFixed(1)}" y="${y - 4}" text-anchor="middle" class="bl">${v || ''}</text>`
-      + `<text x="${(x + w / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="bx">${parseD(ws).getDate()}.${pad2(parseD(ws).getMonth() + 1)}</text>`;
-  }).join('');
-  return `<div class="card"><div class="card-head"><h2>${hic('timer')}Сколько тренируемся</h2><span class="tiny">минут в неделю</span></div>
-    ${weeks.length ? `<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Минуты тренировок по неделям">${bars}</svg>` : ''}
-    <div class="mxsum mx3"><div><span class="tiny">за тренировку в среднем</span><b>${avg ? avg + ' мин' : '—'}</b></div><div><span class="tiny">самая длинная</span><b>${longest ? longest + ' мин' : '—'}</b></div><div><span class="tiny">эта неделя</span><b>${vals[vals.length - 1] || 0} мин</b>${prevFull != null ? `<span class="tiny">прошлая — ${prevFull}</span>` : ''}</div></div>
-    <p class="tiny" style="margin-bottom:0">Подпись — понедельник недели, бледный столбик — текущая неделя. Считаются все записанные тренировки, в том числе свои из блокнота.</p></div>`;
-}
 function miniSpark(vals, col) {
   if (vals.length < 2) return '';
   const W = 84, H = 26, mn = Math.min(...vals), sp = (Math.max(...vals) - mn) || 1;
   return `<svg class="minispark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${vals.map((v, i) => `${(i / (vals.length - 1) * (W - 6) + 3).toFixed(1)},${(H - 4 - (v - mn) / sp * (H - 8)).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-}
-/* Свои упражнения из блокнота: последнее, лучшее, рост */
-function ownCard(pid) {
-  const st = ownStats(pid);
-  if (!st.length) return `<div class="card"><h2>${hic('notebook')}Свои упражнения</h2><p class="small muted" style="margin:0">Занимались по-своему? Запишите в Дневнике: «Тренировка или активность» → «Своя». Здесь появится, как растут ваши повторения и минуты.</p></div>`;
-  const rows = st.slice(0, UI.ownAll ? 40 : 6).map(e => {
-    const d = e.pts.length >= 2 ? e.last.v - e.first.v : null, dec = e.u === 'км' ? 1 : 0;
-    return `<div class="ownrow"><div class="on"><b>${esc(e.n)}</b><span class="tiny">${fmtD(e.last.d)} · ${fmtNum(e.last.v, dec)} ${esc(e.u)} · лучшее ${fmtNum(e.best, dec)} · записей ${e.pts.length}</span></div>
-      ${miniSpark(e.pts.map(p => p.v), `var(--${pid})`)}<span class="delta ${d == null || Math.abs(d) < 1e-9 ? 'neutral' : d > 0 ? 'up-good' : 'bad'}">${d == null ? 'новое' : fmtSigned(d, dec)}</span></div>`;
-  }).join('');
-  return `<div class="card"><div class="card-head"><h2>${hic('notebook')}Свои упражнения</h2><span class="tiny">с первой записи</span></div>${rows}
-    ${st.length > 6 ? `<button class="btn ghost small block" data-act="ownAll">${UI.ownAll ? 'Свернуть' : `Показать все (${st.length})`}</button>` : ''}</div>`;
-}
-
-/* ---------------------------- Прогресс: экран и таблицы ---------------------------- */
-function renderProgress() {
-  const pid = UI.progPid;
-  let h = topbar('Прогресс', 'смотрим на тренды, а не на шум') + countdownLine() + compareCard() + aiNotesCard(1);
-  h += `<div class="section-title">Подробно по каждому</div>` + personSeg(pid, 'progPid');
-  const wk = weeksSinceStart(pid), ph = TIMELINE.find(x => wk >= x.from && wk < x.to) || TIMELINE[TIMELINE.length - 1];
-  h += `<div class="card"><div class="phase"><b>${esc(ph.title)}</b><span class="small muted">${esc(ph.text)}</span></div></div>`;
-  const empty = !measuresOf(pid).length && !testsOf(pid).length && weights(pid).length < 2 && !S.sessions.some(s => s.pid === pid && RANK[s.kind]);
-  if (empty) h += `<div class="card center"><div class="finbadge calm">${ico('sprout')}</div><h2>Через неделю здесь появятся изменения</h2><p class="small muted">Чтобы было с чем сравнивать, сделайте стартовые замеры и тест силы, а вес записывайте по утрам в Дневник.</p><div class="btn-row"><button class="btn ghost" data-act="openCheckin">${ico('ruler')} Замеры</button><button class="btn ghost" data-act="openTest">${ico('gauge')} Тест силы</button></div></div>`;
-  else h += tilesCard(pid) + metricsCard(pid) + weightCard(pid) + minutesCard(pid) + ownCard(pid) + heatCard(pid) + measuresCard(pid) + testsCard(pid);
-  h += `<div class="section-title">Звания и достижения</div>` + achView();
-  return h;
-}
-function testsCard(pid) {
-  const ts = testsOf(pid).slice().reverse();
-  if (!ts.length) return '';
-  const rows = ts.map(x => `<tr><td>${fmtD(x.date)}</td><td>${cell(x.pushups)} <span class="tiny">ур.${cell(x.pushupLvl)}</span></td><td>${cell(x.plank)}</td><td>${cell(x.squats)}</td><td><button class="iconbtn sm" data-act="editTest" data-id="${esc(x.id)}" aria-label="Изменить">${ico('edit')}</button></td></tr>`).join('');
-  return `<div class="card"><div class="card-head"><h2>${hic('gauge')}Тесты силы</h2><button class="btn small ghost" data-act="openTest">${ico('plus')} Тест</button></div>
-    <details class="tbldet"><summary>Все записи таблицей (${ts.length})</summary><div class="tbl-wrap"><table class="tbl"><tr><th>Дата</th><th>Отжим.</th><th>Планка, с</th><th>Присед за 60 с</th><th></th></tr>${rows}</table></div><p class="tiny" style="margin-bottom:0">${ico('edit', 'in')} — исправить или удалить запись.</p></details></div>`;
-}
-function measuresCard(pid) {
-  const ms = measuresOf(pid).slice().reverse(), p = prof(pid);
-  if (!ms.length) return '';
-  const cols = [['weight', 'Вес'], ['waist', 'Талия'], ['hips', 'Бёдра'], ['chest', 'Грудь'], ['thigh', 'Бедро'], ['neck', 'Шея']].filter(([k]) => ms.some(x => x[k] != null && x[k] !== ''));
-  const rows = ms.map(x => `<tr><td>${fmtD(x.date)}</td>${cols.map(([k]) => `<td>${cell(x[k])}</td>`).join('')}<td>${x.photo ? ico('camera', 'in') : ''}<button class="iconbtn sm" data-act="editMeasure" data-id="${esc(x.id)}" aria-label="Изменить">${ico('edit')}</button></td></tr>`).join('');
-  return `<div class="card"><div class="card-head"><h2>${hic('ruler')}Замеры</h2><button class="btn small ghost" data-act="openCheckin">${ico('plus')} Замеры</button></div>
-    <details class="tbldet"><summary>Все записи таблицей (${ms.length})</summary><div class="tbl-wrap"><table class="tbl"><tr><th>Дата</th>${cols.map(([, n]) => `<th>${n}</th>`).join('')}<th></th></tr>${rows}</table></div><p class="tiny" style="margin-bottom:0">Нижняя строка — стартовые замеры. ${ico('edit', 'in')} — исправить или удалить.</p></details></div>`;
 }
 
 /* ---------------------------- правка замеров и тестов ---------------------------- */
@@ -267,7 +106,6 @@ function openMeasureEdit(id) {
   openModal(`${mHead(`${hic('edit')}Замер · ${esc(p.name)}`)}<div class="card">
     <div class="field"><label for="me-date">Дата</label><input id="me-date" type="date" value="${esc(m.date)}" max="${today()}"></div>
     ${f('weight', `${ico('scale')}Вес, кг`)}${f('waist', `${ico('ruler')}Талия, см`)}${f('hips', 'Бёдра, см')}${p.sex === 'm' ? f('chest', 'Грудь, см') : f('thigh', 'Бедро, см')}
-    ${f('neck', `${ico('neck')}Шея, боль 0–10`)}${f('energy', `${ico('bolt')}Энергия 1–5`)}
     ${toggleRow('id="me-photo"', m.photo, `${ico('camera')}Фото сделаны`)}</div>
     <div class="btn-row"><button class="btn accent" data-act="saveMeasure" data-id="${esc(id)}">Сохранить</button><button class="btn danger" data-act="delMeasure" data-id="${esc(id)}">Удалить</button></div>
     <p class="tiny">Вес из замера записывается и в дневник за эту дату. Пустое поле — значение удалится.</p>`);
@@ -278,11 +116,9 @@ function saveMeasureEdit(id) {
   if (date > today()) { toast('Дата не может быть в будущем'); return; }
   if ($('#me-weight') && badWeight(NUMF($('#me-weight').value))) { toast('Похоже на опечатку: вес в килограммах, например 90,4'); return; }
   m.date = date; m.ts = m.ts || Date.now();
-  for (const k of ['weight', 'waist', 'hips', 'chest', 'thigh', 'neck', 'energy']) {
+  for (const k of ['weight', 'waist', 'hips', 'chest', 'thigh']) {      // старые «шея» и «энергия» в записи не трогаем
     const el = $('#me-' + k); if (!el) continue;
-    let v = NUMF(el.value);
-    if (k === 'neck' && v != null) v = clamp(Math.round(v), 0, 10);
-    if (k === 'energy' && v != null) v = clamp(Math.round(v), 1, 5);
+    const v = NUMF(el.value);
     if (v == null) delete m[k]; else m[k] = v;
   }
   if ($('#me-photo').checked) m.photo = true; else delete m.photo;
@@ -506,7 +342,11 @@ const ACT_LABELS = {
   shopCopy: 'Скопировали список покупок', shopReset: 'Новый список покупок', shopXAdd: 'Свой пункт в покупки', shopXDel: 'Убрали свой пункт',
   '~shopTick': 'Отметили покупку', '~ffood': 'Еда: правила сегодня',
   linkOpen: 'Закладки: открыли ссылку', linkAdd: 'Закладки: добавить', linkEdit: 'Закладки: изменить', linkSave: 'Закладки: сохранили',
-  linkDel: 'Закладки: удалили', linkLog: 'Закладки: записать тренировку'
+  linkDel: 'Закладки: удалили', linkLog: 'Закладки: записать тренировку',
+  calNav: 'Календарь: листали месяцы', dayOpen: 'Открыли день — главная', weekInfo: 'Неделя: очки и цепочка', wkGo: 'Неделя: перейти',
+  mwPill: 'Окно записи: кто / когда', mwTile: 'Окно записи: плитка', mwStep: 'Окно записи: − / +', mwRepAll: 'Повторить: показать все',
+  tplFromLast: 'Сохранить как мою — из тоста', trainSub: 'Тренировки → раздел', tplNew: 'Новая моя тренировка', skMin: 'Ещё не поздно: Минимум',
+  '~remRecap': 'Напоминание «Итог вчера»'
 };
 const TAB_NAMES = Object.fromEntries(TABS);
 function usageLabel(k) {
@@ -560,9 +400,10 @@ function settingsCard() {
     <button class="btn line block" data-act="onboarding0" style="margin-top:8px">Пройти настройку заново</button>
     <button class="btn danger block" data-act="resetAll" style="margin-top:8px">Удалить все данные и начать с нуля</button></div>`;
 }
-function renderProgram() {
+/* Программа: темп, инвентарь, упражнения А/Б с уровнями — во вкладке «Тренировки → С тренером» */
+function programBody() {
   const pid = UI.progrPid, p = prof(pid);
-  let h = topbar('Программа', 'упражнения, уровни и темп') + personSeg(pid, 'progrPid');
+  let h = personSeg(pid, 'progrPid');
   h += `<div class="note info"><span class="ic">${ico('bulb')}</span><div><b>Уровень = вариант упражнения:</b> 1 — самый лёгкий, чем больше номер, тем тяжелее. Нажми на упражнение — увидишь анимацию каждого уровня. После тренировки кнопки «легко / тяжело» сами двигают уровень.</div></div>`;
   h += `<div class="card"><h2>${hic('timer')}Темп и норма</h2>
     <div class="seg">${TEMPOS.map((tp, i) => `<button aria-pressed="${p.tempo === i}" data-act="tempo" data-v="${i}">${tp.name}<br><span class="tiny">${tp.work}/${tp.rest} с</span></button>`).join('')}</div>
@@ -647,7 +488,7 @@ function pushBoxInner() {
   if (e.perm === 'denied') return head + `<p class="small" style="margin:0">Уведомления запрещены в настройках. ${e.ios ? 'iPhone: Настройки → Уведомления → «Тренер» → Разрешить.' : 'Нажмите на замок слева от адреса → Уведомления → Разрешить, или в настройках сайта.'} Потом вернитесь сюда.</p>`;
   const who = PUSH.pids.length === 2 ? 'both' : PUSH.pids[0] || (UI.who || 'both');
   const seg = `<div class="seg" id="push-who" data-value="${who}">${[['p1', prof('p1').name], ['p2', prof('p2').name], ['both', 'Обоим']].map(([k, n]) => `<button aria-pressed="${k === who}" data-act="pushWho" data-v="${k}">${esc(n)}</button>`).join('')}</div>`;
-  const when = `в ${esc(r.main)}, страховка в ${esc(r.backup)}, в выходные ещё в ${esc(r.weekend)} — <b>только если сегодня ещё не занимались</b>. В воскресенье в ${esc(r.checkin)} — замеры.`;
+  const when = `в ${esc(r.main)}, страховка в ${esc(r.backup)}, в выходные ещё в ${esc(r.weekend)} — <b>только если сегодня ещё не занимались</b>.${recapOn() ? ` Утром в ${esc(r.recap)} — «Итог вчера», если вчерашний день не подведён.` : ''} В воскресенье в ${esc(r.checkin)} — замеры.`;
   if (PUSH.on === null && !PUSH.checked) return head + '<p class="small muted" style="margin:0">Проверяю…</p>';
   if (PUSH.on) return head + `<p class="small" style="margin-top:0"><span style="color:var(--good-ink)">${ico('checkc', 'in')}</span> Включено — ${names(PUSH.pids)}. Напомню ${when}</p>
     <div class="field col"><div class="lab">Кому напоминать на этом телефоне</div>${seg}</div>
@@ -657,12 +498,15 @@ function pushBoxInner() {
     <button class="btn block accent" data-act="pushOn" ${PUSH.busy ? 'disabled' : ''}>${ico('bell')} Включить напоминания</button>
     <p class="tiny" style="margin-bottom:0">Включите на обоих телефонах — каждый себе. Время меняется ниже.</p>`;
 }
+const recapOn = () => { const v = (S.household.reminders || {}).recap; return v !== 'off' && v !== ''; };
 const pushCard = () => { setTimeout(pushRefresh, 0); return `<div class="card" id="pushBox">${pushBoxInner()}</div>`; };
 function remindersCard() {
   const r = S.household.reminders;
   const f = (k, label, hint) => `<div class="field"><div><div class="lab">${label}</div><div class="hint">${hint}</div></div><input type="time" value="${esc(r[k])}" data-change="hh" data-path="reminders.${k}"></div>`;
   return pushCard() + `<div class="card" id="rem"><h2>${hic('alarm')}Когда напоминать</h2>
     ${f('main', 'Основное, каждый день', 'после укладывания')}${f('backup', '«Страховка»', 'если ещё не позанимались')}${f('weekend', 'Выходные днём', 'дневной сон ребёнка')}${f('checkin', 'Замеры, воскресенье', 'вес, талия, копилка')}
+    ${toggleRow('data-change="remRecap"', recapOn(), `${ico('sunrise', 'in')} «Итог вчера» утром`, 'только уведомлением и только если вчера что-то не отмечено: тренировка, еда, шаги')}
+    ${recapOn() ? f('recap', 'Во сколько — «Итог вчера»', 'за кофе, пока помните вчера') : ''}
     <p class="tiny">Это время и для уведомлений, и для календаря.</p></div>
     <div class="card"><h2>${hic('calendar')}Или через календарь</h2>
     <p class="small muted" style="margin-top:0">Запасной способ: календарь телефона напомнит в то же время, но не знает, занимались вы уже или нет. Файл создаёт серию напоминаний с разными текстами на каждый день недели.</p>
@@ -815,12 +659,9 @@ function openCheckin() {
   const card = pid => {
     const p = prof(pid), last = measuresOf(pid).slice(-1)[0] || {}, w = dayRec(pid, t).weight ?? '';
     const f = (k, label, hint) => `<div class="field"><div><div class="lab">${label}</div>${hint ? `<div class="hint">${hint}</div>` : ''}</div><input type="text" inputmode="decimal" id="ci-${pid}-${k}" placeholder="${cell(last[k])}" value="${k === 'weight' ? esc(w) : ''}"></div>`;
-    const nv = last.neck ?? 3;
     return `<div class="card"><h2><span class="who"><i class="dot ${pid}"></i>${esc(p.name)}</span></h2>
       ${f('weight', `${ico('scale')}Вес, кг`, 'утром натощак')}${f('waist', `${ico('ruler')}Талия, см`, 'по пупку, на выдохе')}${f('hips', 'Бёдра, см', 'по самой широкой части ягодиц')}
       ${p.sex === 'm' ? f('chest', 'Грудь, см', 'по соскам') : f('thigh', 'Бедро, см', 'самое широкое место, правая нога')}
-      <div class="field col"><div class="lab">${ico('neck')}Шея за неделю: <b id="ci-${pid}-neckv">${nv}</b> из 10 <span class="tiny">(0 — не беспокоит)</span></div><input type="range" min="0" max="10" step="1" value="${nv}" id="ci-${pid}-neck" data-input="range" data-target="ci-${pid}-neckv"></div>
-      <div class="field col"><div class="lab">${ico('bolt')}Энергия за неделю</div><div class="seg" id="ci-${pid}-energy">${[1, 2, 3, 4, 5].map(v => `<button aria-pressed="false" data-act="segPick" data-group="ci-${pid}-energy" data-v="${v}">${v}</button>`).join('')}</div></div>
       ${toggleRow(`id="ci-${pid}-photo"`, false, `${ico('camera')}Сделал(а) фото`, 'Раз в 2 недели: спереди, сбоку, сзади. Утром, одно место, один свет.')}</div>`;
   };
   openModal(`${mHead(`${hic('ruler')}Замеры недели`)}<p class="small muted" style="margin-top:0">Заполняйте, что есть: пустые поля не сохранятся. В серых подсказках — прошлый замер.</p>${card('p1')}${card('p2')}<button class="btn big block accent" data-act="saveCheckin">Сохранить</button>`);
@@ -832,10 +673,8 @@ function saveCheckin() {
   for (const pid of PIDS) {
     const g = k => { const el = $(`#ci-${pid}-${k}`); if (!el || el.value === '') return null; return NUMF(el.value); };
     const rec = { id: uid(), date: t, ts: Date.now(), pid, weight: g('weight'), waist: g('waist'), hips: g('hips'), chest: g('chest'), thigh: g('thigh') };
-    const neckEl = $(`#ci-${pid}-neck`); if (neckEl && neckEl.dataset.touched) rec.neck = +neckEl.value;
-    const en = $(`#ci-${pid}-energy`); if (en && en.dataset.value) rec.energy = +en.dataset.value;
     if ($(`#ci-${pid}-photo`)?.checked) rec.photo = true;
-    const any = ['weight', 'waist', 'hips', 'chest', 'thigh', 'neck', 'energy', 'photo'].some(k => rec[k] != null);
+    const any = ['weight', 'waist', 'hips', 'chest', 'thigh', 'photo'].some(k => rec[k] != null);
     if (!any) continue;
     Object.keys(rec).forEach(k => rec[k] == null && delete rec[k]);
     S.measures.push(rec); n++;
@@ -1240,7 +1079,6 @@ const A = {
   who: d => { UI.who = d.v; saveUI(); render(); },
   level: d => { UI.level = d.v; saveUI(); render(); },
   logPid: d => { UI.logPid = d.v; saveUI(); render(); },
-  progPid: d => { UI.progPid = d.v; saveUI(); render(); },
   progrPid: d => { UI.progrPid = d.v; saveUI(); render(); },
   allNotes: () => { UI.allNotes = !UI.allNotes; saveUI(); render(); },
   hideStart: () => { UI.startHidden = true; saveUI(); render(); },
@@ -1261,12 +1099,6 @@ const A = {
   tempo: d => { const p = prof(UI.progrPid); p.tempo = +d.v; p.tempoChanged = today(); p.updated = Date.now(); save(); render(); },
   goalAdd: d => { const p = prof(UI.progrPid); p.weeklyGoal = clamp(p.weeklyGoal + (+d.v), 4, 40); p.updated = Date.now(); save(); render(); },
   jokerAdd: d => { S.household.jokersPerWeek = clamp(S.household.jokersPerWeek + (+d.v), 0, 3); S.household.updated = Date.now(); save(); render(); },
-  stepperAdd: d => { const t = diaryDate(), cur = dayRec(UI.logPid, t).stepper || 0; setDay(UI.logPid, t, { stepper: Math.max(0, cur + (+d.v)) }); save(); render(); },
-  stepsAdd: d => { const t = diaryDate(), cur = dayRec(UI.logPid, t).steps || 0; setDay(UI.logPid, t, { steps: Math.max(0, cur + (+d.v)) }); save(); render(); },
-  diaryDay: d => { const n = addDays(diaryDate(), +d.v); if (n > today()) return; if (n < addDays(today(), -180)) { toast('Дальше полугода назад дневник не листается'); return; } DIARY = n === today() ? null : n; render(); },
-  diaryToday: () => { DIARY = null; render(); },
-  diaryPick: d => { DIARY = d.v === today() ? null : d.v; render(); },
-  metric: d => { UI.metric = d.v; saveUI(); render(); },
   editMeasure: d => openMeasureEdit(d.id),
   saveMeasure: d => saveMeasureEdit(d.id),
   delMeasure: d => { const u = undoPoint(); S.measures = S.measures.filter(x => x.id !== d.id); save(); closeModal(); render(); toastUndo('🗑 Замер удалён', u); },
@@ -1325,7 +1157,6 @@ const A = {
   importFile: () => $('#fileIn').click(),
   applyPaste: () => { const v = $('#pasteBox')?.value || ''; if (!v.trim()) { toast('Вставьте ответ ИИ в поле'); return; } handleImportText(v, true); },
   aiNoteCopy: async d => { const n = (S.aiNotes || []).find(x => x.id === d.id); if (n) toast(await copyText(n.text) ? '📋 Скопировано' : 'Не удалось скопировать'); },
-  ownAll: () => { UI.ownAll = !UI.ownAll; render(); },
   pushOn: async () => {
     if (PUSH.busy) return;
     let perm;
@@ -1434,17 +1265,6 @@ const A = {
 const NUMF = v => { const x = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isNaN(x) ? null : x; };
 const badWeight = v => v != null && (v < 30 || v > 250);
 const C = {
-  dayNum: (d, el) => {
-    const v = NUMF(el.value), t = diaryDate();
-    if (d.k === 'weight') {
-      if (v != null && (v < 30 || v > 250)) { toast('Похоже на опечатку: вес в килограммах, например 90,4'); render(); return; }
-      setWeight(UI.logPid, t, v); save(); render(); if (v != null) weightToast(UI.logPid, v); return;
-    }
-    setDay(UI.logPid, t, { [d.k]: d.k === 'steps' && v != null ? Math.max(0, Math.round(v)) : v });
-    save(); render();
-  },
-  food: (d, el) => { const t = diaryDate(), f = { ...(dayRec(UI.logPid, t).food || {}) }; f[d.id] = el.checked; setDay(UI.logPid, t, { food: f }); save(); render(); },
-  pause: (d, el) => { setDay(UI.logPid, diaryDate(), { pause: el.checked }); save(); render(); },
   pf: (d, el) => {
     const p = prof(d.pid); if (!p) return;
     if (d.k === 'why0' || d.k === 'why1') p.why[+d.k.slice(3)] = el.value.trim();
@@ -1517,8 +1337,8 @@ function seedDemo() {
   }
   for (let w = 0; w <= 4; w++) {
     const d = addDays(start, w * 7 + 1);
-    S.measures.push({ id: uid(), date: d, ts: 1, pid: 'p1', waist: +(104 - w * 0.9 + rnd() * 0.4).toFixed(1), hips: 106 - w * 0.4, chest: 108 - w * 0.3, neck: Math.max(1, 6 - w), energy: 3 + (w > 2 ? 1 : 0), photo: w % 2 === 0 });
-    S.measures.push({ id: uid(), date: d, ts: 2, pid: 'p2', waist: +(84 - w * 0.7 + rnd() * 0.4).toFixed(1), hips: 108 - w * 0.6, thigh: 61 - w * 0.3, neck: Math.max(1, 5 - w), energy: 3, photo: w % 2 === 0 });
+    S.measures.push({ id: uid(), date: d, ts: 1, pid: 'p1', waist: +(104 - w * 0.9 + rnd() * 0.4).toFixed(1), hips: 106 - w * 0.4, chest: 108 - w * 0.3, photo: w % 2 === 0 });
+    S.measures.push({ id: uid(), date: d, ts: 2, pid: 'p2', waist: +(84 - w * 0.7 + rnd() * 0.4).toFixed(1), hips: 108 - w * 0.6, thigh: 61 - w * 0.3, photo: w % 2 === 0 });
   }
   [[1, 6, 22, 15], [15, 9, 35, 20], [29, 11, 48, 24]].forEach(([dd, pu, pl, sq], i) => {
     S.tests.push({ id: uid(), date: addDays(start, dd), ts: 1, pid: 'p1', pushups: pu, pushupLvl: 4, plank: pl + 20, plankLvl: 2, squats: sq + 12 });
@@ -1546,7 +1366,7 @@ function seedDemo() {
 function init() {
   load();
   if (DEMO && !S.onboarded) seedDemo();
-  loadUI(); UI.wkOff = 0; UI.wkDay = null; applyTheme(); renderTabbar(); render();
+  loadUI(); UI.calM = null; applyTheme(); renderTabbar(); render();
   if (history.state && history.state.lcLayer) LAYER = true;      // перезагрузка с открытым окном: запись в истории осталась — она наша
   if (S.onboarded) restorePlayer();
   if (S.onboarded && !PL.on && !(DEMO && /[?&](selftest|open|figs)\b/.test(location.search))) mwDraftResume();   // закрылось посреди записи — окно снова

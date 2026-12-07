@@ -73,7 +73,7 @@ function defaultState() {
       equipment: { band_long: false, band_loop: false, roller: true },
       deadline: defaultDeadline(),
       jar: { perWorkout: 100, goal: 'Отпуск на море', target: 40000 },
-      reminders: { main: '21:15', backup: '22:15', weekend: '13:00', checkin: '09:30' },
+      reminders: { main: '21:15', backup: '22:15', weekend: '13:00', checkin: '09:30', recap: '09:00' },   // recap: 'off' — не напоминать
       jokersPerWeek: 2, stepsGoal: 7000,
       contract: { text: DEFAULT_CONTRACT, signed: {} },
       rewards: JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
@@ -345,7 +345,7 @@ const mainSlots = (pid, L) => prof(pid).program[L].map(slotId);
 
 function buildItems(kind, pids, letters) {
   const T0 = TEMPOS[Math.min(...pids.map(id => prof(id).tempo || 0))];
-  /* свой отдых в основной части (Программа → Темп); вдвоём берётся больший — как и более мягкий темп */
+  /* свой отдых в основной части (Тренировки → С тренером → Темп); вдвоём берётся больший — как и более мягкий темп */
   const T = { ...T0, rest: Math.max(...pids.map(id => +prof(id).restSec || T0.rest)) };
   const per = f => Object.fromEntries(pids.map(id => [id, f(id)]));
   const same = ex => per(() => ex);
@@ -461,8 +461,13 @@ function cleanOwnItems(items) {
   }).filter(x => x.n).slice(0, 20);
 }
 const ownTextCount = text => String(text || '').split(/[\n,;]+/).map(x => x.trim()).filter(x => x.length >= 3 && /[а-яёa-z]/i.test(x)).length;
+/* Комплекс — много разных движений подряд (активная игра под видео: бег на месте, прыжки, приседания, позы;
+   видео-тренировка). Одна такая строка считается за 5 упражнений: 12+ мин — Короткая, 25+ — Полная. */
+const OWN_COMPLEX = ['Активная игра', 'Видео-тренировка'];
+const isComplexEx = n => OWN_COMPLEX.some(c => c.toLowerCase() === String(n || '').trim().toLowerCase());
+const ownExN = (items, text) => (items || []).length ? items.reduce((a, x) => a + (isComplexEx(x && x.n) ? 5 : 1), 0) : Math.min(ownTextCount(text), 8);
 function ownCredit(mins, items, text) {
-  const n = (items || []).length || Math.min(ownTextCount(text), 8);
+  const n = ownExN(items, text);
   if (mins >= 25 && n >= 5) return 'full';
   if (mins >= 12 && n >= 3) return 'short';
   if (mins >= 4) return 'min';
@@ -755,7 +760,7 @@ const SCHEMA_NOTES = {
   ownEx: 'household.ownEx — словарь своих упражнений: name, aliases, verdict (полезно | можно | не стоит), why.',
   ownTpl: 'household.ownTpl — «Мои тренировки», шаблоны своих тренировок: name, items [{n, v, u}], min — минут обычно; на главной кнопкой, запись — через окно записи.',
   days: 'Дневник по дням: weight кг (утром), steps шаги, stepper минуты степпера под сериал, food {id правила: true} — галочки правил еды (список — household.foodRules или стандартные drinks, evening, protein, veg), foodNote — что ел(а), словами, pause — больничный, skip {r: sick|tired|time|kid|away|lazy|other, t} — почему не занимались (sick ставит pause), tr {trackerId: true|число} — свои отметки (список в household.trackers), mood 1–5, note — заметка, u — время изменения.',
-  measures: 'Замеры: waist (талия по пупку), hips, chest, thigh в см; neck — боль в шее 0–10; energy 1–5; photo — сделаны ли фото.',
+  measures: 'Замеры: waist (талия по пупку), hips, chest, thigh в см; photo — сделаны ли фото. (neck 0–10 и energy 1–5 — только в старых записях, больше не замеряются.)',
   tests: 'Тест силы: pushups (повторы, pushupLvl — вариант отжиманий 1–8, см. EX.pushup), plank (секунды), squats (повторов за 60 сек).',
   events: 'События: scenario (нажатие кнопки ситуации: lazy, ate, kid, guests, neckpain, sick), start (начали тренировку), joker (осознанный джокер), forfeit (фант принят: text — какой, pid — кто пропустил), patch (применён патч ИИ).',
   aiNotes: 'Сохранённые ответы ИИ — «результаты недели»: date, text (без JSON-патча). Последние — в разделе «Прошлые разборы ИИ».',
@@ -971,7 +976,7 @@ function reminderEvents() {
   }
   ev.push({ uid: 'backup', start: atTime(nextDow(new Date().getDay()), r.backup), rrule: 'FREQ=DAILY', title: '🛟 Страховка: Минимум 4 минуты', desc: 'Если сегодня ещё не занимались — 4 минуты прямо сейчас. Не пропускаем два дня подряд. Уже занимались — смахните.' });
   ev.push({ uid: 'weekend', start: atTime(nextDow(6), r.weekend), rrule: 'FREQ=WEEKLY;BYDAY=SA,SU', title: '☀️ Ребёнок спит? Полная вдвоём', desc: 'Дневной сон — лучшее окно для Полной тренировки (27 мин) вдвоём: +1 бонус каждому.' });
-  ev.push({ uid: 'checkin', start: atTime(nextDow(0), r.checkin), rrule: 'FREQ=WEEKLY;BYDAY=SU', title: '📏 Чек-ин: вес, талия, шея', desc: 'Утром натощак: вес, талия по пупку, боль в шее 0–10. Раз в 2 недели — фото и тест силы. Переведите копилку на море.' });
+  ev.push({ uid: 'checkin', start: atTime(nextDow(0), r.checkin), rrule: 'FREQ=WEEKLY;BYDAY=SU', title: '📏 Чек-ин: вес и талия', desc: 'Утром натощак: вес, талия по пупку. Раз в 2 недели — фото и тест силы. Переведите копилку на море.' });
   const t = parseD(today()); const first = new Date(t.getFullYear(), t.getMonth() + 1, 1);
   ev.push({ uid: 'fresh', start: atTime(dstr(first), '09:00'), rrule: 'FREQ=MONTHLY;BYMONTHDAY=1', title: '🌱 Новый месяц — свежий старт', desc: 'Что бы ни было в прошлом месяце — начинаем с чистого листа. Загляните в Прогресс: сравните с прошлым месяцем.' });
   return ev;
@@ -1024,7 +1029,7 @@ function patchSpec() {
 }
 \`\`\`
 Все поля необязательные. levels — номер варианта (с 1). tempo: 0 Мягкий 30/30, 1 Обычный 40/20, 2 Бодрый 45/15, 3 Жаркий 50/10. weeklyGoal: 4–40 очков. program.A/B — ровно 6 слотов: первые 2 идут в Минимум, первые 5 — в Короткую.
-workouts — только тренировки, которые человек сам описал (не выдумывай): who — p1, p2, имя из профиля (${PIDS.map(id => `${id} = «${prof(id).name}»`).join(', ')}) или "вдвоём"; date YYYY-MM-DD (не позже сегодня); min — минут всего; items[].u — раз | мин | сек | подх | км. Засчитывается: от 4 минут — Минимум, от 12 минут и 3 упражнений — Короткая, от 25 минут и 5 упражнений — Полная, меньше 4 минут — запись без очков. Одинаковая запись повторно не добавится.
+workouts — только тренировки, которые человек сам описал (не выдумывай): who — p1, p2, имя из профиля (${PIDS.map(id => `${id} = «${prof(id).name}»`).join(', ')}) или "вдвоём"; date YYYY-MM-DD (не позже сегодня); min — минут всего; items[].u — раз | мин | сек | подх | км. Засчитывается: от 4 минут — Минимум, от 12 минут и 3 упражнений — Короткая, от 25 минут и 5 упражнений — Полная, меньше 4 минут — запись без очков. Комплекс движений одной строкой — ${OWN_COMPLEX.map(x => `«${x}»`).join(' или ')} (бег на месте, прыжки, приседания под видео) — считается за 5 упражнений. Одинаковая запись повторно не добавится.
 ownExercises — словарь своих упражнений: name — правильное название по-русски, aliases — как они это записали (точно как в блокноте), verdict — "полезно" | "можно" | "не стоит", why — коротко почему (с учётом целей и шеи). Записи блокнота с этими названиями приложение переименует само.
 Допустимые id упражнений: ${ids}.`;
 }
@@ -1058,7 +1063,7 @@ function aiReport(daysBack = 60) {
     L.push('');
   }
 
-  L.push('## По неделям (последние 8)', '| Неделя (пн) | Кто | Мин/Шея/Кор/Полн/Тест | Своих | Минут трен. | Очки / норма | Джокеры / пропуски | Вес ср. | Талия | Шея 0–10 | Еда ср. (правил) | Шаги ср. | Степпер мин |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+  L.push('## По неделям (последние 8)', '| Неделя (пн) | Кто | Мин/Шея/Кор/Полн/Тест | Своих | Минут трен. | Очки / норма | Джокеры / пропуски | Вес ср. | Талия | Еда ср. (правил) | Шаги ср. | Степпер мин |', '|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (let w = 7; w >= 0; w--) {
     const ws = addDays(weekStart(t), -7 * w), we = addDays(ws, 6);
     for (const pid of PIDS) {
@@ -1074,7 +1079,7 @@ function aiReport(daysBack = 60) {
       const wsArr = weights(pid).filter(x => x.d >= ws && x.d <= we).map(x => x.w);
       const mm = measuresOf(pid).filter(m => m.date >= ws && m.date <= we).slice(-1)[0] || {};
       const avg = a => a.length ? fmtNum(a.reduce((x, y) => x + y, 0) / a.length) : '—';
-      L.push(`| ${ws} | ${p.name} | ${cnt('min')}/${cnt('neck')}/${cnt('short')}/${cnt('full')}/${cnt('test')} | ${ss.filter(isOwn).length} | ${weekMinutes(pid, ws)} | ${weekPoints(pid, ws)} / ${p.weeklyGoal} | ${jk} / ${ms} | ${avg(wsArr)} | ${mm.waist ?? '—'} | ${mm.neck ?? '—'} | ${avg(food)} | ${steps.length ? Math.round(steps.reduce((a, b) => a + b, 0) / steps.length) : '—'} | ${stp || '—'} |`);
+      L.push(`| ${ws} | ${p.name} | ${cnt('min')}/${cnt('neck')}/${cnt('short')}/${cnt('full')}/${cnt('test')} | ${ss.filter(isOwn).length} | ${weekMinutes(pid, ws)} | ${weekPoints(pid, ws)} / ${p.weeklyGoal} | ${jk} / ${ms} | ${avg(wsArr)} | ${mm.waist ?? '—'} | ${avg(food)} | ${steps.length ? Math.round(steps.reduce((a, b) => a + b, 0) / steps.length) : '—'} | ${stp || '—'} |`);
     }
   }
   L.push('');
@@ -1108,8 +1113,8 @@ function aiReport(daysBack = 60) {
 
   L.push('## Тесты силы', '| Дата | Кто | Отжимания (вариант) | Планка, с | Приседания за 60 с |', '|---|---|---|---|---|');
   for (const x of [...S.tests].sort((a, b) => a.date < b.date ? -1 : 1)) L.push(`| ${x.date} | ${prof(x.pid)?.name} | ${x.pushups ?? '—'} (ур.${x.pushupLvl ?? '?'}) | ${x.plank ?? '—'} | ${x.squats ?? '—'} |`);
-  L.push('', '## Замеры', '| Дата | Кто | Вес | Талия | Бёдра | Грудь | Бедро | Шея 0–10 | Энергия 1–5 | Фото |', '|---|---|---|---|---|---|---|---|---|---|');
-  for (const x of [...S.measures].sort((a, b) => a.date < b.date ? -1 : 1)) L.push(`| ${x.date} | ${prof(x.pid)?.name} | ${x.weight ?? '—'} | ${x.waist ?? '—'} | ${x.hips ?? '—'} | ${x.chest ?? '—'} | ${x.thigh ?? '—'} | ${x.neck ?? '—'} | ${x.energy ?? '—'} | ${x.photo ? 'да' : ''} |`);
+  L.push('', '## Замеры', '| Дата | Кто | Вес | Талия | Бёдра | Грудь | Бедро | Фото |', '|---|---|---|---|---|---|---|---|');
+  for (const x of [...S.measures].sort((a, b) => a.date < b.date ? -1 : 1)) L.push(`| ${x.date} | ${prof(x.pid)?.name} | ${x.weight ?? '—'} | ${x.waist ?? '—'} | ${x.hips ?? '—'} | ${x.chest ?? '—'} | ${x.thigh ?? '—'} | ${x.photo ? 'да' : ''} |`);
   L.push('');
 
   const fbFrom = addDays(t, -14), fbAgg = {};
