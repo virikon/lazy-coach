@@ -742,16 +742,16 @@ function dayMealsHtml(day) {
 const portW = n => `${n} ${plural(n, 'порция', 'порции', 'порций')}`;
 const cookStepsHtml = pl => `<div class="cooksteps">${pl.steps.map(([m, s]) => `<div class="cookstep"><span class="tm">${foodHm(m)}</span><span>${esc(s)}</span></div>`).join('')}</div>`;
 /* Карточка готовки: в день готовки — план по шагам, в другие дни — что и когда готовим, с заменой */
-function cookCard() {
-  const t = today(), ses = cookSession(t), R = wkRoles(ses.ws), pl = cookPlan(ses), now = ses.date === t, mark = ses.n === 1 ? '①' : '②';
+function cookCard(t = today()) {
+  const ses = cookSession(t), R = wkRoles(ses.ws), pl = cookPlan(ses), now = ses.date === t, mark = ses.n === 1 ? '①' : '②';
   const rows = ses.roles.map(role => `<div class="meal"><div class="ml">${roleEat(role)}</div><div class="md"><div class="dishrow">${dishBtn(R[role])}${swapBtn(ses.ws, role)}</div><div class="dtags"><span class="fsrc pc">${portW(rolePortions(role))}</span>${garTags(R[role])}</div></div></div>`).join('');
-  return `<div class="card fcook${now ? ' now' : ''}"><div class="card-head"><h2>${hic('flame', now ? 'warn' : '')}${now ? 'Сегодня готовка' : `Готовка ${ses.n === 1 ? 'в воскресенье' : 'в среду'}`} ${mark}</h2><span class="tiny">~${pl.min} мин${now ? '' : ` · ${fmtD(ses.date)}`}</span></div>
+  return `<div class="card fcook${now ? ' now' : ''}"><div class="card-head"><h2>${hic('flame', now ? 'warn' : '')}${now && t === today() ? 'Сегодня готовка' : `Готовка ${ses.n === 1 ? 'в воскресенье' : 'в среду'}`} ${mark}</h2><span class="tiny">~${pl.min} мин · ${fmtD(ses.date)}</span></div>
     ${ses.n === 1 ? `<p class="tiny" style="margin:0 0 4px">Уже на неделю ${WK_NAME[foodWeekOf(ses.ws)]}: суп на три обеда и второе на три ужина.</p>` : ''}
     ${rows}
-    ${now ? cookStepsHtml(pl) : `<button class="rowlink" data-act="cookPlanOpen">${ico('clock')}<span class="grow">План готовки по шагам</span>${ico('chevr')}</button>`}</div>`;
+    ${now ? cookStepsHtml(pl) : `<button class="rowlink" data-act="cookPlanOpen" data-date="${t}">${ico('clock')}<span class="grow">План готовки по шагам</span>${ico('chevr')}</button>`}</div>`;
 }
-function openCookPlan() {
-  const ses = cookSession(), pl = cookPlan(ses), R = wkRoles(ses.ws);
+function openCookPlan(date = today()) {
+  const ses = cookSession(date), pl = cookPlan(ses), R = wkRoles(ses.ws);
   openModal(`${mHead(`${hic('flame')}Готовка ${ses.n === 1 ? 'в воскресенье' : 'в среду'}, ${fmtD(ses.date)}`)}
     <p class="small muted" style="margin-top:0">${ses.roles.map(role => `${esc(shortN(R[role]))} — <b>${portW(rolePortions(role))}</b> (${roleEat(role)})`).join(' · ')}. Всего ~${pl.min} мин: пока одно варится, готовишь другое.</p>
     ${cookStepsHtml(pl)}
@@ -820,16 +820,21 @@ function foodNormLine() {
   if (ns.every(([, n]) => !n)) return 'Запишите вес в Дневник — посчитаю вашу норму для снижения веса.';
   return 'Норма для плавного снижения веса: ' + ns.map(([id, n]) => `${esc(prof(id).name)} ~${n ? n.toLocaleString('ru-RU') : '—'}`).join(' · ') + ' ккал <span class="tiny">(по весу из дневника, росту и возрасту из профиля)</span>';
 }
+function foodDayChips(i, act) {
+  return `<div class="chips daychips" role="group" aria-label="День недели">${WD_S.map((d, j) => `<button class="chip ${j === i ? 'on' : ''}" aria-label="${WD[j]}" aria-pressed="${j === i}" data-act="${act}" data-v="${j}">${d}</button>`).join('')}</div>`;
+}
+let foodBrowseDate = null;
 function foodMain() {
-  const t = today(), day = menuDay(t);
+  const t = today(), ws = weekStart(t);
+  const date = foodBrowseDate && weekStart(foodBrowseDate) === ws ? foodBrowseDate : t, day = menuDay(date);
   let h = topbar('Еда', `${WD[day.i].toLowerCase()} · неделя ${wk4(day.w)}`, `<button class="iconbtn" data-act="foodShopOpen" data-v="week" aria-label="Список покупок">${ico('cart')}</button>`);
-  h += `<div class="card"><div class="card-head"><h2>${hic('utensils', 'good')}Сегодня едим</h2></div>
+  h += `<div class="card">${foodDayChips(day.i, 'foodBrowseDay')}<div class="card-head" style="margin-top:10px"><h2>${hic('utensils', 'good')}${date === t ? 'Сегодня едим' : WD[day.i]}</h2><span class="tiny">${fmtD(date)}</span></div>
     ${dayMealsHtml(day)}
     <p class="small" style="margin:10px 0 0">${dayKcalLine(day)}</p>
     <p class="tiny" style="margin:4px 0 0">${foodNormLine()}</p>
-    <button class="rowlink" data-act="foodMark">${ico('checkc')}<span class="grow">Отметить, как ели сегодня</span>${ico('chevr')}</button>
+    ${date <= t && date >= dxStart() ? `<button class="rowlink" data-act="foodMark" data-date="${date}">${ico('checkc')}<span class="grow">Отметить, как ели ${date === t ? 'сегодня' : fmtD(date)}</span>${ico('chevr')}</button>` : ''}
     <button class="rowlink" data-act="foodSub" data-v="menu">${ico('calendar')}<span class="grow">Меню на 4 недели</span>${ico('chevr')}</button></div>`;
-  h += cookCard();
+  h += cookCard(date);
   /* голоден? */
   h += `<div class="card"><h2>${hic('apple', 'warn')}Голоден?</h2>
     <p class="small muted" style="margin-top:0">Сначала стакан воды и 10 минут. Не прошло — выбери:</p>
@@ -852,7 +857,7 @@ function foodMenuView() {
   const week = menuWeek(ws), day = week[i], avg = id => week.reduce((a, d) => a + dayKcal(d, id), 0) / 7;
   const wkCost = foodNeedCost(cookIds(week.map(d => d.date))), fish = week.reduce((a, d) => a + [d.l[0], d.d[0]].filter(rcpFish).length, 0);
   let h = `<div class="seg wkseg" style="margin-bottom:10px">${FOOD_WKS.map(w => `<button aria-pressed="${w === wk}" data-act="foodWk" data-v="${w}"><b>${WK_NAME[w]}</b><small>${w === cur ? 'эта' : fmtD(wkStartOf(w))}</small></button>`).join('')}</div>`;
-  h += `<div class="card"><div class="chips daychips">${WD_S.map((d, j) => `<button class="chip ${j === i ? 'on' : ''}" data-act="foodDay" data-v="${j}">${d}</button>`).join('')}</div>
+  h += `<div class="card">${foodDayChips(i, 'foodDay')}
     <h3 style="margin:10px 0 4px">${WD[i]}, ${fmtD(date)}${date === today() ? ' <span class="tag">сегодня</span>' : ''}</h3>
     ${dayMealsHtml(day)}
     <p class="small" style="margin:10px 0 0">${dayKcalLine(day)}</p></div>`;
@@ -946,9 +951,17 @@ function foodSaucesCard() {
 function foodTipsView() {
   return foodSaucesCard() + `<div class="card">${FOOD_TIPS.map(([ic, t, d]) => `<div class="sessrow tiprow"><span>${ico(ic)}<b>${t}</b><br><span class="small">${d}</span></span></div>`).join('')}</div>`;
 }
-function openRecipe(id) {
+function openRecipe(id, mode) {
   const r = RCP_BY[id]; if (!r) return;
-  const nu = rcpNut(r), two = UI.rcpTwo, f = two ? (rcpFixed(r) ? PIDS.length : foodPfSum()) : 1, c = RCP_CAT.find(x => x[0] === r.c);
+  const sets = (r.sv || PIDS.length) / PIDS.length;
+  mode ??= sets > 1 ? 'batch' : UI.rcpTwo === false ? '0' : '1';
+  const two = mode !== '0', meals = mode === 'batch' ? sets : 1;
+  const nu = rcpNut(r), pair = PIDS.reduce((sum, pid) => sum + rcpPf(r, pid), 0);
+  const f = two ? pair * meals : 1, c = RCP_CAT.find(x => x[0] === r.c);
+  const portions = PIDS.map(pid => {
+    const pf = rcpPf(r, pid), share = pf / (pair * meals);
+    return `<div class="sessrow"><span><b>${esc(prof(pid).name)}</b><br><small>${two ? `≈ ${fmtNum(share * 100, 1)}% готового блюда` : `${fmtNum(pf, 2)} × базовая порция`}</small></span><b><output data-share="${share}"></output>≈ ${Math.round(nu.k * pf)} ккал</b></div>`;
+  }).join('');
   const amt = (it, g, lab) => {
     const pc = FI[it] && FI[it].pc;
     if (pc) return !two && lab ? esc(lab) : fmtPcs(g * f / pc);          // яйца — штуками
@@ -966,8 +979,14 @@ function openRecipe(id) {
   const pool = Object.keys(SWAP_POOL).find(p => SWAP_POOL[p].includes(id));
   const usedTxt = times > 8 ? `В меню — ${times} ${plural(times, 'раз', 'раза', 'раз')} за 4 недели.` : used.length ? `В меню: ${used.join('; ')}.` : pool ? 'В меню не стоит — можно поставить кнопкой «Заменить» у обеда или ужина.' : '';
   openModal(`${mHead(`${hic(c[2])}${esc(r.n)}`)}
-    <div class="rcp-meta">${r.t ? `<span>${ico('clock')}${r.t} мин</span>` : ''}<span>${ico('flame')}${rcpFixed(r) || PIDS.every(pid => foodPf(pid) === 1) ? nu.k : PIDS.map(pid => `${esc(prof(pid).name)} ${kcalR(nu.k * rcpPf(r, pid))}`).join(' · ')} ккал</span><span>${ico('egg')}белок ${nu.p} г</span>${r.sv ? `<span>${ico('repeat')}готовить сразу на ${r.sv}</span>` : ''}</div>
-    <div class="card-head" style="margin:12px 0 4px"><h3 style="margin:0">Продукты</h3><div class="seg mini"><button aria-pressed="${!two}" data-act="rcpTwo" data-id="${id}" data-v="0">1 порция</button><button aria-pressed="${!!two}" data-act="rcpTwo" data-id="${id}" data-v="1">на двоих</button></div></div>
+    <div class="rcp-meta">${r.t ? `<span>${ico('clock')}${r.t} мин</span>` : ''}<span>${ico('egg')}Белок на базовую порцию · ${nu.p} г</span></div>
+    <h3>Сколько готовим</h3><div class="seg mini">${[['0', '1 базовая'], ['1', 'на двоих'], ...(sets > 1 ? [['batch', portW(r.sv)]] : [])].map(([v, label]) => `<button aria-pressed="${mode === v}" data-act="rcpTwo" data-id="${id}" data-v="${v}">${label}</button>`).join('')}</div>
+    <h3>Порция за один приём пищи</h3>
+    ${two ? `<p class="small">Получится ${portW(meals * PIDS.length)} · по ${meals} на человека.</p>` : ''}
+    ${portions}
+    ${two ? `<label class="small">Вес всего готового блюда без посуды, г<input class="wide" type="number" id="rcp-weight" min="1" step="1" inputmode="numeric" placeholder="Введи вес, чтобы узнать граммы на тарелку"></label>` : ''}
+    ${two && r.c === 's' ? '<p class="tiny">Взвесь суп отдельно. Хлеб и добавки раздели в тех же долях. Калории указаны с ними.</p>' : ''}
+    <h3>Продукты</h3>
     <ul class="rcp-ing">${r.i.map(([it, g, lab]) => `<li><span>${esc(FI[it] ? FI[it].n.replace(/ \(.*\)$/, '') : it)}</span><b>${amt(it, g, lab)}</b></li>`).join('')}${r.x ? `<li class="home"><span>Есть дома: ${esc(r.x)}</span></li>` : ''}</ul>
     <h3>Как готовить</h3><ol class="rcp-steps">${r.st.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
     ${r.tip ? `<div class="note good"><span class="ic">${ico('bulb')}</span><div>${esc(r.tip)}</div></div>` : ''}
@@ -988,6 +1007,11 @@ function shopText(hz) {
 
 /* живой поиск по рецептам — без перерисовки, чтобы не терять фокус */
 document.addEventListener('input', e => {
+  if (e.target.id === 'rcp-weight') {
+    const weight = e.target.valueAsNumber;
+    for (const out of $$('#modal output[data-share]')) out.textContent = Number.isFinite(weight) && weight > 0 ? `${Math.round(weight * Number(out.dataset.share))} г · ` : '';
+    return;
+  }
   if (!e.target || e.target.id !== 'rcp-q') return;
   const q = e.target.value.trim().toLowerCase();
   $$('#rcp-list .rcprow').forEach(b => { b.hidden = !!q && !b.dataset.q.includes(q) && !b.textContent.toLowerCase().includes(q); });
@@ -999,9 +1023,10 @@ Object.assign(A, {
   foodShopOpen: d => { UI.foodSub = 'shop'; UI.shopH = d.v || 'week'; saveUI(); render(); window.scrollTo(0, 0); },
   foodWk: d => { UI.foodWk = d.v; saveUI(); render(); },
   foodDay: d => { UI.foodDay = +d.v; saveUI(); render(); },
+  foodBrowseDay: d => { foodBrowseDate = addDays(weekStart(today()), +d.v); render(); },
   /* отметки еды за день — в окне дня Дневника (если его нет — просто во вкладку) */
-  foodMark: () => { if (typeof openDayEdit === 'function') openDayEdit(today()); else A.tab({ tab: 'diary' }); },
-  cookPlanOpen: () => openCookPlan(),
+  foodMark: (d = {}) => { if (typeof openDayEdit === 'function') openDayEdit(d.date || today()); else A.tab({ tab: 'diary' }); },
+  cookPlanOpen: (d = {}) => openCookPlan(d.date),
   foodSwap: d => openFoodSwap(d.ws, d.role),
   fsPick: d => {
     if (!FS) return;
@@ -1013,7 +1038,7 @@ Object.assign(A, {
   fsApply: () => { if (FS && FS.pick) foodSwapSet(FS.ws, FS.role, FS.pick, FS.scope); },
   fsReset: () => { if (FS) foodSwapSet(FS.ws, FS.role, null); },
   recipe: d => openRecipe(d.v || d.id),
-  rcpTwo: d => { UI.rcpTwo = d.v === '1'; saveUI(); openRecipe(d.id); },
+  rcpTwo: d => { if (d.v !== 'batch') { UI.rcpTwo = d.v === '1'; saveUI(); } openRecipe(d.id, d.v); },
   rcpCat: d => { UI.rcpCat = d.v; saveUI(); render(); },
   shopH: d => { UI.shopH = d.v; saveUI(); render(); },
   shopNext: d => { UI.shopNext = d.v === '1'; saveUI(); render(); },

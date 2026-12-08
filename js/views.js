@@ -148,6 +148,7 @@ function todayHero() {
   return `<div class="card hero today ${allDone ? 'done' : ''}">
     <button class="today-line" data-act="dayOpen" data-d="${t}" aria-label="Сегодня: всё за день"><span class="tl">Сегодня</span>${line}<span class="ma">${ico('chevr')}</span></button>
     <button class="btn big block accent" data-act="ownToday">${ico('plus')} ${any ? 'Записать ещё' : 'Записать тренировку'}</button>
+    <button class="btn block ghost skipmain" data-act="ownTogether">${ico('users')} Занимались вместе</button>
     ${free.length ? `<button class="btn block ghost skipmain" data-act="skipWhy" data-d="${t}" data-who="${free.length > 1 ? 'both' : free[0]}">${ico('note')} Записать пропуск</button>` : ''}</div>`;
 }
 
@@ -937,6 +938,7 @@ Object.assign(A, {
   },
   mwDraftDrop: () => { const o = MW_OPEN || {}; mwDraftClear(); openManualWorkout(o.editId || null, o.whoPre, o.datePre, { ...(o.opts || {}), noDraft: true }); },
   ownToday: () => { DIARY = null; if (UI.who !== 'both') UI.logPid = UI.who; openManualWorkout(null, UI.who); },
+  ownTogether: () => { DIARY = null; openManualWorkout(null, 'both', today(), { keepWho: true, keepDate: true }); },
   snKind: (d, el) => { const box = $('#sn-kind'); if (!box) return; box.dataset.value = d.v; $$('#sn-kind .chip').forEach(b => b.classList.toggle('on', b === el)); },
   sessNoteSave: () => {
     const s = S.sessions.find(x => x.id === MW_EDIT); if (!s) { closeModal(); return; }

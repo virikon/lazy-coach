@@ -78,6 +78,17 @@ if (DEMO) {
     });
     for (const r of RCP) tryIt('recipe ' + r.id, () => { openRecipe(r.id); if (!$('#modal .rcp-steps li')) throw new Error('no steps'); });
     tryIt('recipe two', () => { openRecipe('borsch'); A.rcpTwo({ id: 'borsch', v: '1' }); if (!/на двоих/.test($('#modal [aria-pressed="true"]').textContent)) throw new Error('two'); A.rcpTwo({ id: 'borsch', v: '0' }); });
+    tryIt('recipe batch portions', () => {
+      openRecipe('borsch');
+      const batch = $('#modal [aria-pressed="true"]'), weight = $('#rcp-weight');
+      if (batch.dataset.v !== 'batch') throw new Error('batch size');
+      weight.value = '3000'; weight.dispatchEvent(new Event('input', { bubbles: true }));
+      const grams = $$('#modal output').map(el => parseInt(el.textContent, 10));
+      if (grams.length !== 2 || Math.abs(grams[0] + grams[1] - 1000) > 1) throw new Error('grams per meal');
+      const kcal = $$('#modal .sessrow > b').map(el => el.textContent.split('≈').pop());
+      A.rcpTwo({ id: 'borsch', v: '1' });
+      if ($$('#modal .sessrow > b').some((el, i) => el.textContent.split('≈').pop() !== kcal[i])) throw new Error('calories per meal');
+    });
     tryIt('recipe search', () => {
       UI.tab = 'food'; UI.foodSub = 'recipes'; UI.rcpCat = 'all'; render(); const q = $('#rcp-q'); q.value = 'минтай'; q.dispatchEvent(new Event('input', { bubbles: true }));
       const vis = $$('#rcp-list .rcprow').filter(b => !b.hidden); if (!vis.length || vis.length > 3) throw new Error('search ' + vis.length);
